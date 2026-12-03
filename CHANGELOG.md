@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.0
 
 - Floor strips for all 13 scenes, drawn in front of the pets, so they stand on grass, snow, sand or paving instead of floating. Pets also cast a soft shadow.
 - Crisp sprites: no smoothing, sizes rounded to whole screen pixels.
