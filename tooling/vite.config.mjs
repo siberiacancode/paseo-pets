@@ -1,0 +1,43 @@
+import { defineConfig } from 'vite';
+import { resolve } from 'node:path';
+
+export default defineConfig({
+  esbuild: { jsx: 'automatic' },
+  build: {
+    outDir: 'dist',
+    emptyOutDir: true,
+    minify: false,
+    lib: {
+      entry: resolve('src/index.client.tsx'),
+      formats: ['es'],
+      fileName: () => 'index.client.js'
+    },
+    rollupOptions: {
+      external: (id) => /^(react|react-native|@getpaseo\/plugin|@tanstack\/react-query|zod)(\/|$)/.test(id),
+      output: { inlineDynamicImports: true }
+    }
+  },
+  plugins: [{
+    name: 'paseo-distribution',
+    async closeBundle() {
+      const { mkdir, copyFile, writeFile, cp } = await import('node:fs/promises');
+      await mkdir('dist/client', { recursive: true });
+      await copyFile('dist/index.client.js', 'dist/client/bundle.js');
+      await cp('src/shared', 'dist/shared', { recursive: true });
+      await writeFile('dist/index.server.ts', (await (await import('node:fs/promises')).readFile('src/index.server.ts','utf8')));
+      await copyFile('paseo-plugin.json', 'dist/paseo-plugin.json');
+      await mkdir('dist/assets', { recursive: true });
+      await copyFile('assets/icon.png', 'dist/assets/icon.png');
+      for (const file of ['OVERVIEW.md']) await copyFile(file, `dist/${file}`);
+      await cp('licenses', 'dist/licenses', { recursive: true });
+      const manifest = JSON.parse(await (await import('node:fs/promises')).readFile('paseo-plugin.json', 'utf8'));
+      for (const media of manifest.media ?? []) {
+        if (media.startsWith('https://')) continue;
+        await mkdir((await import('node:path')).dirname(`dist/${media}`), { recursive: true });
+        await copyFile(media, `dist/${media}`);
+      }
+      await writeFile('dist/index.client.tsx', "export { default } from './client/bundle.js';\n");
+      await (await import('node:fs/promises')).unlink('dist/index.client.js');
+    }
+  }]
+});

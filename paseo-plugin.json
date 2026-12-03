@@ -1,0 +1,15 @@
+{
+  "id": "paseo-pets",
+  "description": "Animals in the Paseo sidebar",
+  "requirements": {
+    "paseo": ">=0.17.6"
+  },
+  "name": "Paseo Pets",
+  "icon": "assets/icon.png",
+  "media": [
+    "assets/screenshots/01-sidebar.png",
+    "assets/screenshots/02-settings.png",
+    "assets/screenshots/03-catalog.png",
+    "assets/screenshots/04-scenes.png"
+  ]
+}

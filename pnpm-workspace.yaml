@@ -1,0 +1,8 @@
+publicHoistPattern:
+  - eslint
+  - oxfmt
+  - lefthook
+  - vitest
+allowBuilds:
+  esbuild: true
+  lefthook: true

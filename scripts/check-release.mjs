@@ -1,0 +1,16 @@
+import { readFile, access } from 'node:fs/promises';
+import { resolve, relative, isAbsolute } from 'node:path';
+const root = resolve('dist');
+const manifest = JSON.parse(await readFile(resolve(root, 'paseo-plugin.json'), 'utf8'));
+if (process.env.ASSET_RIGHTS_CONFIRMED !== 'true') throw new Error('Public redistribution rights must be confirmed by the project owner.');
+if (process.env.RUNTIME_VERIFIED !== 'true') throw new Error('Verify the plugin inside Paseo before release.');
+if (!manifest.media?.some(path => /\.(png|jpe?g|webp|gif)$/i.test(path))) throw new Error('Add real UI screenshots to manifest.media before release.');
+for (const path of ['OVERVIEW.md', 'index.client.tsx', 'index.server.ts', manifest.icon, ...manifest.media]) {
+  if (!path) throw new Error('Missing required release path');
+  if (path.startsWith('https://')) continue;
+  const target = resolve(root, path);
+  const rel = relative(root, target);
+  if (rel.startsWith('..') || isAbsolute(rel)) throw new Error(`Invalid path: ${path}`);
+  await access(target);
+}
+console.log('Release metadata checks passed.');
