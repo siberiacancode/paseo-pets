@@ -1,8 +1,13 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
+import { readFileSync } from 'node:fs';
+
+const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
 
 export default defineConfig({
   esbuild: { jsx: 'automatic' },
+  // The version shown in settings comes from package.json, so a release only bumps it there.
+  define: { __PASEO_PETS_VERSION__: JSON.stringify(version) },
   build: {
     outDir: 'dist',
     emptyOutDir: true,
