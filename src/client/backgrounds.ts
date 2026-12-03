@@ -1,211 +1,96 @@
-import a0 from '../../assets/scenes/ancient-ruins/background-dark-nano.png?inline';
-import a1 from '../../assets/scenes/ancient-ruins/foreground-dark-nano.png?inline';
-import a2 from '../../assets/scenes/ancient-ruins/background-dark-small.png?inline';
-import a3 from '../../assets/scenes/ancient-ruins/foreground-dark-small.png?inline';
-import a4 from '../../assets/scenes/ancient-ruins/background-dark-medium.png?inline';
-import a5 from '../../assets/scenes/ancient-ruins/foreground-dark-medium.png?inline';
-import a6 from '../../assets/scenes/ancient-ruins/background-dark-large.png?inline';
-import a7 from '../../assets/scenes/ancient-ruins/foreground-dark-large.png?inline';
-import a8 from '../../assets/scenes/ancient-ruins/background-light-nano.png?inline';
-import a9 from '../../assets/scenes/ancient-ruins/foreground-light-nano.png?inline';
-import a10 from '../../assets/scenes/ancient-ruins/background-light-small.png?inline';
-import a11 from '../../assets/scenes/ancient-ruins/foreground-light-small.png?inline';
-import a12 from '../../assets/scenes/ancient-ruins/background-light-medium.png?inline';
-import a13 from '../../assets/scenes/ancient-ruins/foreground-light-medium.png?inline';
-import a14 from '../../assets/scenes/ancient-ruins/background-light-large.png?inline';
-import a15 from '../../assets/scenes/ancient-ruins/foreground-light-large.png?inline';
-import a16 from '../../assets/scenes/autumn-forest/background-dark-nano.png?inline';
-import a17 from '../../assets/scenes/autumn-forest/foreground-dark-nano.png?inline';
-import a18 from '../../assets/scenes/autumn-forest/background-dark-small.png?inline';
-import a19 from '../../assets/scenes/autumn-forest/foreground-dark-small.png?inline';
-import a20 from '../../assets/scenes/autumn-forest/background-dark-medium.png?inline';
-import a21 from '../../assets/scenes/autumn-forest/foreground-dark-medium.png?inline';
-import a22 from '../../assets/scenes/autumn-forest/background-dark-large.png?inline';
-import a23 from '../../assets/scenes/autumn-forest/foreground-dark-large.png?inline';
-import a24 from '../../assets/scenes/autumn-forest/background-light-nano.png?inline';
-import a25 from '../../assets/scenes/autumn-forest/foreground-light-nano.png?inline';
-import a26 from '../../assets/scenes/autumn-forest/background-light-small.png?inline';
-import a27 from '../../assets/scenes/autumn-forest/foreground-light-small.png?inline';
-import a28 from '../../assets/scenes/autumn-forest/background-light-medium.png?inline';
-import a29 from '../../assets/scenes/autumn-forest/foreground-light-medium.png?inline';
-import a30 from '../../assets/scenes/autumn-forest/background-light-large.png?inline';
-import a31 from '../../assets/scenes/autumn-forest/foreground-light-large.png?inline';
-import a32 from '../../assets/scenes/crystal-cave/background-dark-nano.png?inline';
-import a33 from '../../assets/scenes/crystal-cave/foreground-dark-nano.png?inline';
-import a34 from '../../assets/scenes/crystal-cave/background-dark-small.png?inline';
-import a35 from '../../assets/scenes/crystal-cave/foreground-dark-small.png?inline';
-import a36 from '../../assets/scenes/crystal-cave/background-dark-medium.png?inline';
-import a37 from '../../assets/scenes/crystal-cave/foreground-dark-medium.png?inline';
-import a38 from '../../assets/scenes/crystal-cave/background-dark-large.png?inline';
-import a39 from '../../assets/scenes/crystal-cave/foreground-dark-large.png?inline';
-import a40 from '../../assets/scenes/crystal-cave/background-light-nano.png?inline';
-import a41 from '../../assets/scenes/crystal-cave/foreground-light-nano.png?inline';
-import a42 from '../../assets/scenes/crystal-cave/background-light-small.png?inline';
-import a43 from '../../assets/scenes/crystal-cave/foreground-light-small.png?inline';
-import a44 from '../../assets/scenes/crystal-cave/background-light-medium.png?inline';
-import a45 from '../../assets/scenes/crystal-cave/foreground-light-medium.png?inline';
-import a46 from '../../assets/scenes/crystal-cave/background-light-large.png?inline';
-import a47 from '../../assets/scenes/crystal-cave/foreground-light-large.png?inline';
-import a48 from '../../assets/scenes/cyberpunk-city/background-dark-nano.png?inline';
-import a49 from '../../assets/scenes/cyberpunk-city/foreground-dark-nano.png?inline';
-import a50 from '../../assets/scenes/cyberpunk-city/background-dark-small.png?inline';
-import a51 from '../../assets/scenes/cyberpunk-city/foreground-dark-small.png?inline';
-import a52 from '../../assets/scenes/cyberpunk-city/background-dark-medium.png?inline';
-import a53 from '../../assets/scenes/cyberpunk-city/foreground-dark-medium.png?inline';
-import a54 from '../../assets/scenes/cyberpunk-city/background-dark-large.png?inline';
-import a55 from '../../assets/scenes/cyberpunk-city/foreground-dark-large.png?inline';
-import a56 from '../../assets/scenes/cyberpunk-city/background-light-nano.png?inline';
-import a57 from '../../assets/scenes/cyberpunk-city/foreground-light-nano.png?inline';
-import a58 from '../../assets/scenes/cyberpunk-city/background-light-small.png?inline';
-import a59 from '../../assets/scenes/cyberpunk-city/foreground-light-small.png?inline';
-import a60 from '../../assets/scenes/cyberpunk-city/background-light-medium.png?inline';
-import a61 from '../../assets/scenes/cyberpunk-city/foreground-light-medium.png?inline';
-import a62 from '../../assets/scenes/cyberpunk-city/background-light-large.png?inline';
-import a63 from '../../assets/scenes/cyberpunk-city/foreground-light-large.png?inline';
-import a64 from '../../assets/scenes/desert/background-dark-nano.png?inline';
-import a65 from '../../assets/scenes/desert/foreground-dark-nano.png?inline';
-import a66 from '../../assets/scenes/desert/background-dark-small.png?inline';
-import a67 from '../../assets/scenes/desert/foreground-dark-small.png?inline';
-import a68 from '../../assets/scenes/desert/background-dark-medium.png?inline';
-import a69 from '../../assets/scenes/desert/foreground-dark-medium.png?inline';
-import a70 from '../../assets/scenes/desert/background-dark-large.png?inline';
-import a71 from '../../assets/scenes/desert/foreground-dark-large.png?inline';
-import a72 from '../../assets/scenes/desert/background-light-nano.png?inline';
-import a73 from '../../assets/scenes/desert/foreground-light-nano.png?inline';
-import a74 from '../../assets/scenes/desert/background-light-small.png?inline';
-import a75 from '../../assets/scenes/desert/foreground-light-small.png?inline';
-import a76 from '../../assets/scenes/desert/background-light-medium.png?inline';
-import a77 from '../../assets/scenes/desert/foreground-light-medium.png?inline';
-import a78 from '../../assets/scenes/desert/background-light-large.png?inline';
-import a79 from '../../assets/scenes/desert/foreground-light-large.png?inline';
-import a80 from '../../assets/scenes/japanese-village/background-dark-nano.png?inline';
-import a81 from '../../assets/scenes/japanese-village/foreground-dark-nano.png?inline';
-import a82 from '../../assets/scenes/japanese-village/background-dark-small.png?inline';
-import a83 from '../../assets/scenes/japanese-village/foreground-dark-small.png?inline';
-import a84 from '../../assets/scenes/japanese-village/background-dark-medium.png?inline';
-import a85 from '../../assets/scenes/japanese-village/foreground-dark-medium.png?inline';
-import a86 from '../../assets/scenes/japanese-village/background-dark-large.png?inline';
-import a87 from '../../assets/scenes/japanese-village/foreground-dark-large.png?inline';
-import a88 from '../../assets/scenes/japanese-village/background-light-nano.png?inline';
-import a89 from '../../assets/scenes/japanese-village/foreground-light-nano.png?inline';
-import a90 from '../../assets/scenes/japanese-village/background-light-small.png?inline';
-import a91 from '../../assets/scenes/japanese-village/foreground-light-small.png?inline';
-import a92 from '../../assets/scenes/japanese-village/background-light-medium.png?inline';
-import a93 from '../../assets/scenes/japanese-village/foreground-light-medium.png?inline';
-import a94 from '../../assets/scenes/japanese-village/background-light-large.png?inline';
-import a95 from '../../assets/scenes/japanese-village/foreground-light-large.png?inline';
-import a96 from '../../assets/scenes/magic-forest/background-dark-nano.png?inline';
-import a97 from '../../assets/scenes/magic-forest/foreground-dark-nano.png?inline';
-import a98 from '../../assets/scenes/magic-forest/background-dark-small.png?inline';
-import a99 from '../../assets/scenes/magic-forest/foreground-dark-small.png?inline';
-import a100 from '../../assets/scenes/magic-forest/background-dark-medium.png?inline';
-import a101 from '../../assets/scenes/magic-forest/foreground-dark-medium.png?inline';
-import a102 from '../../assets/scenes/magic-forest/background-dark-large.png?inline';
-import a103 from '../../assets/scenes/magic-forest/foreground-dark-large.png?inline';
-import a104 from '../../assets/scenes/magic-forest/background-light-nano.png?inline';
-import a105 from '../../assets/scenes/magic-forest/foreground-light-nano.png?inline';
-import a106 from '../../assets/scenes/magic-forest/background-light-small.png?inline';
-import a107 from '../../assets/scenes/magic-forest/foreground-light-small.png?inline';
-import a108 from '../../assets/scenes/magic-forest/background-light-medium.png?inline';
-import a109 from '../../assets/scenes/magic-forest/foreground-light-medium.png?inline';
-import a110 from '../../assets/scenes/magic-forest/background-light-large.png?inline';
-import a111 from '../../assets/scenes/magic-forest/foreground-light-large.png?inline';
-import a112 from '../../assets/scenes/new-york-city/background-dark-nano.png?inline';
-import a113 from '../../assets/scenes/new-york-city/foreground-dark-nano.png?inline';
-import a114 from '../../assets/scenes/new-york-city/background-dark-small.png?inline';
-import a115 from '../../assets/scenes/new-york-city/foreground-dark-small.png?inline';
-import a116 from '../../assets/scenes/new-york-city/background-dark-medium.png?inline';
-import a117 from '../../assets/scenes/new-york-city/foreground-dark-medium.png?inline';
-import a118 from '../../assets/scenes/new-york-city/background-dark-large.png?inline';
-import a119 from '../../assets/scenes/new-york-city/foreground-dark-large.png?inline';
-import a120 from '../../assets/scenes/new-york-city/background-light-nano.png?inline';
-import a121 from '../../assets/scenes/new-york-city/foreground-light-nano.png?inline';
-import a122 from '../../assets/scenes/new-york-city/background-light-small.png?inline';
-import a123 from '../../assets/scenes/new-york-city/foreground-light-small.png?inline';
-import a124 from '../../assets/scenes/new-york-city/background-light-medium.png?inline';
-import a125 from '../../assets/scenes/new-york-city/foreground-light-medium.png?inline';
-import a126 from '../../assets/scenes/new-york-city/background-light-large.png?inline';
-import a127 from '../../assets/scenes/new-york-city/foreground-light-large.png?inline';
-import a128 from '../../assets/scenes/sakura-forest/background-dark-nano.png?inline';
-import a129 from '../../assets/scenes/sakura-forest/foreground-dark-nano.png?inline';
-import a130 from '../../assets/scenes/sakura-forest/background-dark-small.png?inline';
-import a131 from '../../assets/scenes/sakura-forest/foreground-dark-small.png?inline';
-import a132 from '../../assets/scenes/sakura-forest/background-dark-medium.png?inline';
-import a133 from '../../assets/scenes/sakura-forest/foreground-dark-medium.png?inline';
-import a134 from '../../assets/scenes/sakura-forest/background-dark-large.png?inline';
-import a135 from '../../assets/scenes/sakura-forest/foreground-dark-large.png?inline';
-import a136 from '../../assets/scenes/sakura-forest/background-light-nano.png?inline';
-import a137 from '../../assets/scenes/sakura-forest/foreground-light-nano.png?inline';
-import a138 from '../../assets/scenes/sakura-forest/background-light-small.png?inline';
-import a139 from '../../assets/scenes/sakura-forest/foreground-light-small.png?inline';
-import a140 from '../../assets/scenes/sakura-forest/background-light-medium.png?inline';
-import a141 from '../../assets/scenes/sakura-forest/foreground-light-medium.png?inline';
-import a142 from '../../assets/scenes/sakura-forest/background-light-large.png?inline';
-import a143 from '../../assets/scenes/sakura-forest/foreground-light-large.png?inline';
-import a144 from '../../assets/scenes/space/background-dark-nano.png?inline';
-import a145 from '../../assets/scenes/space/foreground-dark-nano.png?inline';
-import a146 from '../../assets/scenes/space/background-dark-small.png?inline';
-import a147 from '../../assets/scenes/space/foreground-dark-small.png?inline';
-import a148 from '../../assets/scenes/space/background-dark-medium.png?inline';
-import a149 from '../../assets/scenes/space/foreground-dark-medium.png?inline';
-import a150 from '../../assets/scenes/space/background-dark-large.png?inline';
-import a151 from '../../assets/scenes/space/foreground-dark-large.png?inline';
-import a152 from '../../assets/scenes/space/background-light-nano.png?inline';
-import a153 from '../../assets/scenes/space/foreground-light-nano.png?inline';
-import a154 from '../../assets/scenes/space/background-light-small.png?inline';
-import a155 from '../../assets/scenes/space/foreground-light-small.png?inline';
-import a156 from '../../assets/scenes/space/background-light-medium.png?inline';
-import a157 from '../../assets/scenes/space/foreground-light-medium.png?inline';
-import a158 from '../../assets/scenes/space/background-light-large.png?inline';
-import a159 from '../../assets/scenes/space/foreground-light-large.png?inline';
-import a160 from '../../assets/scenes/tropical-beach/background-dark-nano.png?inline';
-import a161 from '../../assets/scenes/tropical-beach/foreground-dark-nano.png?inline';
-import a162 from '../../assets/scenes/tropical-beach/background-dark-small.png?inline';
-import a163 from '../../assets/scenes/tropical-beach/foreground-dark-small.png?inline';
-import a164 from '../../assets/scenes/tropical-beach/background-dark-medium.png?inline';
-import a165 from '../../assets/scenes/tropical-beach/foreground-dark-medium.png?inline';
-import a166 from '../../assets/scenes/tropical-beach/background-dark-large.png?inline';
-import a167 from '../../assets/scenes/tropical-beach/foreground-dark-large.png?inline';
-import a168 from '../../assets/scenes/tropical-beach/background-light-nano.png?inline';
-import a169 from '../../assets/scenes/tropical-beach/foreground-light-nano.png?inline';
-import a170 from '../../assets/scenes/tropical-beach/background-light-small.png?inline';
-import a171 from '../../assets/scenes/tropical-beach/foreground-light-small.png?inline';
-import a172 from '../../assets/scenes/tropical-beach/background-light-medium.png?inline';
-import a173 from '../../assets/scenes/tropical-beach/foreground-light-medium.png?inline';
-import a174 from '../../assets/scenes/tropical-beach/background-light-large.png?inline';
-import a175 from '../../assets/scenes/tropical-beach/foreground-light-large.png?inline';
-import a176 from '../../assets/scenes/winter-forest/background-dark-nano.png?inline';
-import a177 from '../../assets/scenes/winter-forest/foreground-dark-nano.png?inline';
-import a178 from '../../assets/scenes/winter-forest/background-dark-small.png?inline';
-import a179 from '../../assets/scenes/winter-forest/foreground-dark-small.png?inline';
-import a180 from '../../assets/scenes/winter-forest/background-dark-medium.png?inline';
-import a181 from '../../assets/scenes/winter-forest/foreground-dark-medium.png?inline';
-import a182 from '../../assets/scenes/winter-forest/background-dark-large.png?inline';
-import a183 from '../../assets/scenes/winter-forest/foreground-dark-large.png?inline';
-import a184 from '../../assets/scenes/winter-forest/background-light-nano.png?inline';
-import a185 from '../../assets/scenes/winter-forest/foreground-light-nano.png?inline';
-import a186 from '../../assets/scenes/winter-forest/background-light-small.png?inline';
-import a187 from '../../assets/scenes/winter-forest/foreground-light-small.png?inline';
-import a188 from '../../assets/scenes/winter-forest/background-light-medium.png?inline';
-import a189 from '../../assets/scenes/winter-forest/foreground-light-medium.png?inline';
-import a190 from '../../assets/scenes/winter-forest/background-light-large.png?inline';
-import a191 from '../../assets/scenes/winter-forest/foreground-light-large.png?inline';
+// Scene images: one panorama per theme mode, plus an optional floor strip drawn in front of the pets.
+// Import new ones with tooling/import-scenes.py.
+import ancient_ruins_dark from '../../assets/scenes/ancient-ruins/dark.webp?inline';
+import ancient_ruins_dark_floor from '../../assets/scenes/ancient-ruins/dark-floor.webp?inline';
+import ancient_ruins_light from '../../assets/scenes/ancient-ruins/light.webp?inline';
+import ancient_ruins_light_floor from '../../assets/scenes/ancient-ruins/light-floor.webp?inline';
+import autumn_forest_dark from '../../assets/scenes/autumn-forest/dark.webp?inline';
+import autumn_forest_dark_floor from '../../assets/scenes/autumn-forest/dark-floor.webp?inline';
+import autumn_forest_light from '../../assets/scenes/autumn-forest/light.webp?inline';
+import autumn_forest_light_floor from '../../assets/scenes/autumn-forest/light-floor.webp?inline';
+import crystal_cave_dark from '../../assets/scenes/crystal-cave/dark.webp?inline';
+import crystal_cave_light from '../../assets/scenes/crystal-cave/light.webp?inline';
+import crystal_cave_dark_floor from '../../assets/scenes/crystal-cave/dark-floor.webp?inline';
+import crystal_cave_light_floor from '../../assets/scenes/crystal-cave/light-floor.webp?inline';
+import cyberpunk_city_dark from '../../assets/scenes/cyberpunk-city/dark.webp?inline';
+import cyberpunk_city_dark_floor from '../../assets/scenes/cyberpunk-city/dark-floor.webp?inline';
+import cyberpunk_city_light from '../../assets/scenes/cyberpunk-city/light.webp?inline';
+import cyberpunk_city_light_floor from '../../assets/scenes/cyberpunk-city/light-floor.webp?inline';
+import desert_dark from '../../assets/scenes/desert/dark.webp?inline';
+import desert_dark_floor from '../../assets/scenes/desert/dark-floor.webp?inline';
+import desert_light from '../../assets/scenes/desert/light.webp?inline';
+import desert_light_floor from '../../assets/scenes/desert/light-floor.webp?inline';
+import golden_cavern_dark from '../../assets/scenes/golden-cavern/dark.webp?inline';
+import golden_cavern_light from '../../assets/scenes/golden-cavern/light.webp?inline';
+import golden_cavern_dark_floor from '../../assets/scenes/golden-cavern/dark-floor.webp?inline';
+import golden_cavern_light_floor from '../../assets/scenes/golden-cavern/light-floor.webp?inline';
+import japanese_village_dark from '../../assets/scenes/japanese-village/dark.webp?inline';
+import japanese_village_dark_floor from '../../assets/scenes/japanese-village/dark-floor.webp?inline';
+import japanese_village_light from '../../assets/scenes/japanese-village/light.webp?inline';
+import japanese_village_light_floor from '../../assets/scenes/japanese-village/light-floor.webp?inline';
+import magic_forest_dark from '../../assets/scenes/magic-forest/dark.webp?inline';
+import magic_forest_dark_floor from '../../assets/scenes/magic-forest/dark-floor.webp?inline';
+import magic_forest_light from '../../assets/scenes/magic-forest/light.webp?inline';
+import magic_forest_light_floor from '../../assets/scenes/magic-forest/light-floor.webp?inline';
+import new_york_city_dark from '../../assets/scenes/new-york-city/dark.webp?inline';
+import new_york_city_dark_floor from '../../assets/scenes/new-york-city/dark-floor.webp?inline';
+import new_york_city_light from '../../assets/scenes/new-york-city/light.webp?inline';
+import new_york_city_light_floor from '../../assets/scenes/new-york-city/light-floor.webp?inline';
+import sakura_forest_dark from '../../assets/scenes/sakura-forest/dark.webp?inline';
+import sakura_forest_dark_floor from '../../assets/scenes/sakura-forest/dark-floor.webp?inline';
+import sakura_forest_light from '../../assets/scenes/sakura-forest/light.webp?inline';
+import sakura_forest_light_floor from '../../assets/scenes/sakura-forest/light-floor.webp?inline';
+import space_dark from '../../assets/scenes/space/dark.webp?inline';
+import space_dark_floor from '../../assets/scenes/space/dark-floor.webp?inline';
+import space_light from '../../assets/scenes/space/light.webp?inline';
+import space_light_floor from '../../assets/scenes/space/light-floor.webp?inline';
+import tropical_beach_dark from '../../assets/scenes/tropical-beach/dark.webp?inline';
+import tropical_beach_dark_floor from '../../assets/scenes/tropical-beach/dark-floor.webp?inline';
+import tropical_beach_light from '../../assets/scenes/tropical-beach/light.webp?inline';
+import tropical_beach_light_floor from '../../assets/scenes/tropical-beach/light-floor.webp?inline';
+import winter_forest_dark from '../../assets/scenes/winter-forest/dark.webp?inline';
+import winter_forest_dark_floor from '../../assets/scenes/winter-forest/dark-floor.webp?inline';
+import winter_forest_light from '../../assets/scenes/winter-forest/light.webp?inline';
+import winter_forest_light_floor from '../../assets/scenes/winter-forest/light-floor.webp?inline';
 import { useColorScheme } from 'react-native';
-export const backgrounds = [{id:'none',name:'None',dark:null,light:null},
-{ id: 'ancient-ruins', name: 'Ancient Ruins', dark: { nano: { background: a0, foreground: a1, width: 351, height: 223, top: 0, groundY: 199 }, small: { background: a2, foreground: a3, width: 468, height: 298, top: 0, groundY: 265 }, medium: { background: a4, foreground: a5, width: 585, height: 373, top: 0, groundY: 332 }, large: { background: a6, foreground: a7, width: 936, height: 596, top: 0, groundY: 532 } }, light: { nano: { background: a8, foreground: a9, width: 351, height: 223, top: 0, groundY: 199 }, small: { background: a10, foreground: a11, width: 468, height: 298, top: 0, groundY: 265 }, medium: { background: a12, foreground: a13, width: 585, height: 373, top: 0, groundY: 332 }, large: { background: a14, foreground: a15, width: 936, height: 596, top: 0, groundY: 532 } } },
-{ id: 'autumn-forest', name: 'Autumn Forest', dark: { nano: { background: a16, foreground: a17, width: 351, height: 223, top: 0, groundY: 199 }, small: { background: a18, foreground: a19, width: 468, height: 298, top: 0, groundY: 265 }, medium: { background: a20, foreground: a21, width: 585, height: 373, top: 0, groundY: 332 }, large: { background: a22, foreground: a23, width: 936, height: 596, top: 0, groundY: 532 } }, light: { nano: { background: a24, foreground: a25, width: 351, height: 223, top: 0, groundY: 199 }, small: { background: a26, foreground: a27, width: 468, height: 298, top: 0, groundY: 265 }, medium: { background: a28, foreground: a29, width: 585, height: 373, top: 0, groundY: 332 }, large: { background: a30, foreground: a31, width: 936, height: 596, top: 0, groundY: 532 } } },
-{ id: 'crystal-cave', name: 'Crystal Cave', dark: { nano: { background: a32, foreground: a33, width: 351, height: 223, top: 0, groundY: 199 }, small: { background: a34, foreground: a35, width: 468, height: 298, top: 0, groundY: 265 }, medium: { background: a36, foreground: a37, width: 585, height: 373, top: 0, groundY: 332 }, large: { background: a38, foreground: a39, width: 936, height: 596, top: 0, groundY: 532 } }, light: { nano: { background: a40, foreground: a41, width: 351, height: 223, top: 0, groundY: 199 }, small: { background: a42, foreground: a43, width: 468, height: 298, top: 0, groundY: 265 }, medium: { background: a44, foreground: a45, width: 585, height: 373, top: 0, groundY: 332 }, large: { background: a46, foreground: a47, width: 936, height: 596, top: 0, groundY: 532 } } },
-{ id: 'cyberpunk-city', name: 'Cyberpunk City', dark: { nano: { background: a48, foreground: a49, width: 351, height: 223, top: 0, groundY: 199 }, small: { background: a50, foreground: a51, width: 468, height: 298, top: 0, groundY: 265 }, medium: { background: a52, foreground: a53, width: 585, height: 373, top: 0, groundY: 332 }, large: { background: a54, foreground: a55, width: 936, height: 596, top: 0, groundY: 532 } }, light: { nano: { background: a56, foreground: a57, width: 351, height: 223, top: 0, groundY: 199 }, small: { background: a58, foreground: a59, width: 468, height: 298, top: 0, groundY: 265 }, medium: { background: a60, foreground: a61, width: 585, height: 373, top: 0, groundY: 332 }, large: { background: a62, foreground: a63, width: 936, height: 596, top: 0, groundY: 532 } } },
-{ id: 'desert', name: 'Desert', dark: { nano: { background: a64, foreground: a65, width: 351, height: 223, top: 0, groundY: 199 }, small: { background: a66, foreground: a67, width: 468, height: 298, top: 0, groundY: 265 }, medium: { background: a68, foreground: a69, width: 585, height: 373, top: 0, groundY: 332 }, large: { background: a70, foreground: a71, width: 936, height: 596, top: 0, groundY: 532 } }, light: { nano: { background: a72, foreground: a73, width: 351, height: 223, top: 0, groundY: 199 }, small: { background: a74, foreground: a75, width: 468, height: 298, top: 0, groundY: 265 }, medium: { background: a76, foreground: a77, width: 585, height: 373, top: 0, groundY: 332 }, large: { background: a78, foreground: a79, width: 936, height: 596, top: 0, groundY: 532 } } },
-{ id: 'japanese-village', name: 'Japanese Village', dark: { nano: { background: a80, foreground: a81, width: 351, height: 223, top: 0, groundY: 199 }, small: { background: a82, foreground: a83, width: 468, height: 298, top: 0, groundY: 265 }, medium: { background: a84, foreground: a85, width: 585, height: 373, top: 0, groundY: 332 }, large: { background: a86, foreground: a87, width: 936, height: 596, top: 0, groundY: 532 } }, light: { nano: { background: a88, foreground: a89, width: 351, height: 223, top: 0, groundY: 199 }, small: { background: a90, foreground: a91, width: 468, height: 298, top: 0, groundY: 265 }, medium: { background: a92, foreground: a93, width: 585, height: 373, top: 0, groundY: 332 }, large: { background: a94, foreground: a95, width: 936, height: 596, top: 0, groundY: 532 } } },
-{ id: 'magic-forest', name: 'Magic Forest', dark: { nano: { background: a96, foreground: a97, width: 351, height: 223, top: 0, groundY: 199 }, small: { background: a98, foreground: a99, width: 468, height: 298, top: 0, groundY: 265 }, medium: { background: a100, foreground: a101, width: 585, height: 373, top: 0, groundY: 332 }, large: { background: a102, foreground: a103, width: 936, height: 596, top: 0, groundY: 532 } }, light: { nano: { background: a104, foreground: a105, width: 351, height: 223, top: 0, groundY: 199 }, small: { background: a106, foreground: a107, width: 468, height: 298, top: 0, groundY: 265 }, medium: { background: a108, foreground: a109, width: 585, height: 373, top: 0, groundY: 332 }, large: { background: a110, foreground: a111, width: 936, height: 596, top: 0, groundY: 532 } } },
-{ id: 'new-york-city', name: 'New York City', dark: { nano: { background: a112, foreground: a113, width: 351, height: 223, top: 0, groundY: 199 }, small: { background: a114, foreground: a115, width: 468, height: 298, top: 0, groundY: 265 }, medium: { background: a116, foreground: a117, width: 585, height: 373, top: 0, groundY: 332 }, large: { background: a118, foreground: a119, width: 936, height: 596, top: 0, groundY: 532 } }, light: { nano: { background: a120, foreground: a121, width: 351, height: 223, top: 0, groundY: 199 }, small: { background: a122, foreground: a123, width: 468, height: 298, top: 0, groundY: 265 }, medium: { background: a124, foreground: a125, width: 585, height: 373, top: 0, groundY: 332 }, large: { background: a126, foreground: a127, width: 936, height: 596, top: 0, groundY: 532 } } },
-{ id: 'sakura-forest', name: 'Sakura Forest', dark: { nano: { background: a128, foreground: a129, width: 351, height: 223, top: 0, groundY: 199 }, small: { background: a130, foreground: a131, width: 468, height: 298, top: 0, groundY: 265 }, medium: { background: a132, foreground: a133, width: 585, height: 373, top: 0, groundY: 332 }, large: { background: a134, foreground: a135, width: 936, height: 596, top: 0, groundY: 532 } }, light: { nano: { background: a136, foreground: a137, width: 351, height: 223, top: 0, groundY: 199 }, small: { background: a138, foreground: a139, width: 468, height: 298, top: 0, groundY: 265 }, medium: { background: a140, foreground: a141, width: 585, height: 373, top: 0, groundY: 332 }, large: { background: a142, foreground: a143, width: 936, height: 596, top: 0, groundY: 532 } } },
-{ id: 'space', name: 'Space', dark: { nano: { background: a144, foreground: a145, width: 351, height: 223, top: 0, groundY: 199 }, small: { background: a146, foreground: a147, width: 468, height: 298, top: 0, groundY: 265 }, medium: { background: a148, foreground: a149, width: 585, height: 373, top: 0, groundY: 332 }, large: { background: a150, foreground: a151, width: 936, height: 596, top: 0, groundY: 532 } }, light: { nano: { background: a152, foreground: a153, width: 351, height: 223, top: 0, groundY: 199 }, small: { background: a154, foreground: a155, width: 468, height: 298, top: 0, groundY: 265 }, medium: { background: a156, foreground: a157, width: 585, height: 373, top: 0, groundY: 332 }, large: { background: a158, foreground: a159, width: 936, height: 596, top: 0, groundY: 532 } } },
-{ id: 'tropical-beach', name: 'Tropical Beach', dark: { nano: { background: a160, foreground: a161, width: 351, height: 223, top: 0, groundY: 199 }, small: { background: a162, foreground: a163, width: 468, height: 298, top: 0, groundY: 265 }, medium: { background: a164, foreground: a165, width: 585, height: 373, top: 0, groundY: 332 }, large: { background: a166, foreground: a167, width: 936, height: 596, top: 0, groundY: 532 } }, light: { nano: { background: a168, foreground: a169, width: 351, height: 223, top: 0, groundY: 199 }, small: { background: a170, foreground: a171, width: 468, height: 298, top: 0, groundY: 265 }, medium: { background: a172, foreground: a173, width: 585, height: 373, top: 0, groundY: 332 }, large: { background: a174, foreground: a175, width: 936, height: 596, top: 0, groundY: 532 } } },
-{ id: 'winter-forest', name: 'Winter Forest', dark: { nano: { background: a176, foreground: a177, width: 351, height: 223, top: 0, groundY: 199 }, small: { background: a178, foreground: a179, width: 468, height: 298, top: 0, groundY: 265 }, medium: { background: a180, foreground: a181, width: 585, height: 373, top: 0, groundY: 332 }, large: { background: a182, foreground: a183, width: 936, height: 596, top: 0, groundY: 532 } }, light: { nano: { background: a184, foreground: a185, width: 351, height: 223, top: 0, groundY: 199 }, small: { background: a186, foreground: a187, width: 468, height: 298, top: 0, groundY: 265 }, medium: { background: a188, foreground: a189, width: 585, height: 373, top: 0, groundY: 332 }, large: { background: a190, foreground: a191, width: 936, height: 596, top: 0, groundY: 532 } } }
-] as const;
-export type BackgroundId = (typeof backgrounds)[number]['id'];
+
+export interface FloorLayer {
+  uri: string;
+  width: number;
+  height: number;
+  /** Row of the strip where pets stand: its first solid row. */
+  groundY: number;
+}
+
+export interface SceneLayers {
+  background: string;
+  width: number;
+  height: number;
+  /** Row of the panorama where pets stand when the scene has no floor strip. */
+  groundY: number;
+  /** Mirror every other copy so the edges of a panorama that is not seamless still meet. */
+  mirror: boolean;
+  /** Ground strip drawn over the pets' feet; laid out on its own, with the same height as the scene. */
+  floor?: FloorLayer;
+}
+
+export const backgrounds: readonly { id: string; name: string; dark: SceneLayers | null; light: SceneLayers | null }[] = [
+  { id: 'none', name: 'None', dark: null, light: null },
+  { id: 'ancient-ruins', name: 'Ancient Ruins', dark: { background: ancient_ruins_dark, width: 2172, height: 359, groundY: 327, mirror: true, floor: { uri: ancient_ruins_dark_floor, width: 2172, height: 362, groundY: 328 } }, light: { background: ancient_ruins_light, width: 2172, height: 359, groundY: 327, mirror: true, floor: { uri: ancient_ruins_light_floor, width: 2172, height: 362, groundY: 329 } } },
+  { id: 'autumn-forest', name: 'Autumn Forest', dark: { background: autumn_forest_dark, width: 936, height: 596, groundY: 532, mirror: false, floor: { uri: autumn_forest_dark_floor, width: 2172, height: 362, groundY: 333 } }, light: { background: autumn_forest_light, width: 936, height: 596, groundY: 532, mirror: false, floor: { uri: autumn_forest_light_floor, width: 2172, height: 362, groundY: 332 } } },
+  { id: 'crystal-cave', name: 'Crystal Cave', dark: { background: crystal_cave_dark, width: 2172, height: 348, groundY: 325, mirror: true, floor: { uri: crystal_cave_dark_floor, width: 2172, height: 362, groundY: 338 } }, light: { background: crystal_cave_light, width: 2172, height: 348, groundY: 325, mirror: true, floor: { uri: crystal_cave_light_floor, width: 2172, height: 362, groundY: 339 } } },
+  { id: 'cyberpunk-city', name: 'Cyberpunk City', dark: { background: cyberpunk_city_dark, width: 2172, height: 356, groundY: 338, mirror: true, floor: { uri: cyberpunk_city_dark_floor, width: 2172, height: 362, groundY: 332 } }, light: { background: cyberpunk_city_light, width: 2172, height: 356, groundY: 338, mirror: true, floor: { uri: cyberpunk_city_light_floor, width: 2172, height: 362, groundY: 334 } } },
+  { id: 'desert', name: 'Desert', dark: { background: desert_dark, width: 2172, height: 359, groundY: 325, mirror: true, floor: { uri: desert_dark_floor, width: 2172, height: 362, groundY: 341 } }, light: { background: desert_light, width: 2172, height: 359, groundY: 325, mirror: true, floor: { uri: desert_light_floor, width: 2172, height: 362, groundY: 342 } } },
+  { id: 'golden-cavern', name: 'Golden Cavern', dark: { background: golden_cavern_dark, width: 2172, height: 359, groundY: 330, mirror: true, floor: { uri: golden_cavern_dark_floor, width: 2172, height: 362, groundY: 339 } }, light: { background: golden_cavern_light, width: 2172, height: 359, groundY: 330, mirror: true, floor: { uri: golden_cavern_light_floor, width: 2172, height: 362, groundY: 338 } } },
+  { id: 'japanese-village', name: 'Japanese Village', dark: { background: japanese_village_dark, width: 2172, height: 357, groundY: 330, mirror: true, floor: { uri: japanese_village_dark_floor, width: 2172, height: 362, groundY: 343 } }, light: { background: japanese_village_light, width: 2172, height: 357, groundY: 330, mirror: true, floor: { uri: japanese_village_light_floor, width: 2172, height: 362, groundY: 344 } } },
+  { id: 'magic-forest', name: 'Magic Forest', dark: { background: magic_forest_dark, width: 2172, height: 358, groundY: 331, mirror: true, floor: { uri: magic_forest_dark_floor, width: 2172, height: 362, groundY: 338 } }, light: { background: magic_forest_light, width: 2172, height: 358, groundY: 331, mirror: true, floor: { uri: magic_forest_light_floor, width: 2172, height: 362, groundY: 337 } } },
+  { id: 'new-york-city', name: 'New York City', dark: { background: new_york_city_dark, width: 2172, height: 357, groundY: 332, mirror: true, floor: { uri: new_york_city_dark_floor, width: 2172, height: 362, groundY: 323 } }, light: { background: new_york_city_light, width: 2172, height: 357, groundY: 332, mirror: true, floor: { uri: new_york_city_light_floor, width: 2172, height: 362, groundY: 326 } } },
+  { id: 'sakura-forest', name: 'Sakura Forest', dark: { background: sakura_forest_dark, width: 600, height: 97, groundY: 87, mirror: true, floor: { uri: sakura_forest_dark_floor, width: 2172, height: 362, groundY: 340 } }, light: { background: sakura_forest_light, width: 600, height: 97, groundY: 87, mirror: true, floor: { uri: sakura_forest_light_floor, width: 2172, height: 362, groundY: 340 } } },
+  { id: 'space', name: 'Space', dark: { background: space_dark, width: 2172, height: 359, groundY: 323, mirror: true, floor: { uri: space_dark_floor, width: 2172, height: 362, groundY: 344 } }, light: { background: space_light, width: 2172, height: 359, groundY: 323, mirror: true, floor: { uri: space_light_floor, width: 2172, height: 362, groundY: 344 } } },
+  { id: 'tropical-beach', name: 'Tropical Beach', dark: { background: tropical_beach_dark, width: 2172, height: 359, groundY: 323, mirror: true, floor: { uri: tropical_beach_dark_floor, width: 2172, height: 362, groundY: 344 } }, light: { background: tropical_beach_light, width: 2172, height: 359, groundY: 323, mirror: true, floor: { uri: tropical_beach_light_floor, width: 2172, height: 362, groundY: 346 } } },
+  { id: 'winter-forest', name: 'Winter Forest', dark: { background: winter_forest_dark, width: 2172, height: 358, groundY: 324, mirror: true, floor: { uri: winter_forest_dark_floor, width: 2172, height: 362, groundY: 342 } }, light: { background: winter_forest_light, width: 2172, height: 358, groundY: 324, mirror: true, floor: { uri: winter_forest_light_floor, width: 2172, height: 362, groundY: 343 } } },
+];
+export type BackgroundId = string;
 export function useSceneMode(surface: string): 'dark' | 'light' {
   const system = useColorScheme();
   const hex = surface.replace(/^#/, '');

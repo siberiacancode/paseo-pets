@@ -12,7 +12,7 @@
 
 </div>
 
-Paseo Pets brings a **tiny animated world** to your Paseo sidebar. Pick from **hundreds of pets**, drop them into one of **12 pixel-art scenes** with light and dark versions, and let them walk, play with a ball and **react to your agents** while you work 🐾
+Paseo Pets brings a **tiny animated world** to your Paseo sidebar. Pick from **hundreds of pets**, drop them into one of **13 pixel-art scenes** with light and dark versions, and let them walk, play with a ball and **react to your agents** while you work 🐾
 
 ![Paseo Pets in the sidebar](assets/screenshots/01-sidebar.png)
 
@@ -31,8 +31,9 @@ Use a path on the daemon host: a Windows path for a Windows daemon, the Linux pa
 ## Features
 
 - Searchable catalog with shiny and colour variants
-- 12 scenes, each in light and dark, following your Paseo theme
+- 13 scenes, each in light and dark, following your Paseo theme
 - Top or bottom of the sidebar, with or without the title and buttons
+- Three scene heights: compact, normal and tall
 - Ball play, four creature sizes, three speeds
 - Optional reactions to agent activity: pets run while agents work and stop when they need you
 

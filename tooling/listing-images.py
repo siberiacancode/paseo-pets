@@ -1,4 +1,6 @@
 """Render Paseo Pets listing images (1600x1000) from the plugin's own PNG/GIF assets."""
+import math
+import re
 import sys
 from pathlib import Path
 from functools import lru_cache
@@ -63,20 +65,60 @@ def page(body):
            f"<div class='brand'><img src='{url('icon.png')}'>Paseo Pets</div>{body}</div></body></html>"
 
 
+def scene_meta():
+    """Scene sizes, ground rows and floor strips, read from src/client/backgrounds.ts (dark mode)."""
+    src = (ROOT / 'src/client/backgrounds.ts').read_text()
+    rx = re.compile(r"id: '([\w-]+)'.*?dark: \{ background: \w+, width: (\d+), height: (\d+), groundY: (\d+), mirror: (\w+), "
+                    r"floor: (undefined|\{ uri: \w+, width: (\d+), height: (\d+), groundY: (\d+) \})")
+    out = {}
+    for m in rx.findall(src):
+        floor = None if m[5] == 'undefined' else {'width': int(m[6]), 'height': int(m[7]), 'groundY': int(m[8])}
+        out[m[0]] = {'width': int(m[1]), 'height': int(m[2]), 'groundY': int(m[3]), 'mirror': m[4] == 'true', 'floor': floor}
+    return out
+
+
+SCENES = scene_meta()
+
+
 def scene(name, mode, width, height, pets, radius=8):
-    """A scene box like the plugin draws it: background, pets on the ground line, foreground."""
-    scale = height / 596
-    ground = (596 - 532) * scale
-    tile = 936 * scale
-    n = int(width // tile) + 2
-    layer = lambda kind: ''.join(
-        f"<img class='px' src='{url(f'scenes/{name}/{kind}-{mode}-large.png')}' "
-        f"style='position:absolute;top:0;left:{int(i * tile)}px;width:{int(tile) + 1}px;height:{height}px'>"
-        for i in range(n))
-    sprites = ''.join(sprite(src, size * 1.25, f'position:absolute;left:{x * width:.0f}px;bottom:{ground:.0f}px;', flip)
+    """A scene box drawn like the plugin: centred panorama copies (every other one mirrored when needed),
+    pets on the ground, the floor strip (or the panorama's own floor) over their feet, and shadows."""
+    m = SCENES[name]
+
+    def layout(w_img, h_img):
+        tile = w_img * height / h_img
+        centre = (width - tile) / 2
+        start = -math.ceil(centre / tile)
+        count = max(1, math.ceil((width - (centre + start * tile)) / tile))
+        return tile, centre, start, count
+
+    def layer(file, w_img, h_img, mirror, top=0):
+        tile, centre, start, count = layout(w_img, h_img)
+        imgs = ''
+        for k in range(start, start + count):
+            left = math.floor(centre + k * tile)
+            flip = 'transform:scaleX(-1);' if mirror and k % 2 else ''
+            imgs += (f"<img class='px' src='{url(f'scenes/{name}/{file}')}' style='position:absolute;top:{-top}px;left:{left}px;"
+                     f"width:{math.ceil(centre + k * tile + tile) - left + 1}px;height:{height}px;{flip}'>")
+        return f"<div style='position:absolute;left:0;right:0;top:{top}px;bottom:0;overflow:hidden'>{imgs}</div>"
+
+    floor = m['floor']
+    if floor:
+        ground = (floor['height'] - floor['groundY']) * height / floor['height']
+        sink = 0
+        front = layer(f'{mode}-floor.webp', floor['width'], floor['height'], True)
+    else:
+        ground = (m['height'] - m['groundY']) * height / m['height']
+        sink = max(2, round(3 * height / 104))
+        front = layer(f'{mode}.webp', m['width'], m['height'], m['mirror'], round(height - ground))
+    sprites = ''.join(sprite(src, size * 1.25, f'position:absolute;left:{x * width:.0f}px;bottom:{ground - sink:.0f}px;', flip)
                       for src, x, size, flip in pets)
+    shadows = ''.join(
+        f"<div style='position:absolute;left:{x * width - size * 0.45:.0f}px;bottom:{ground - max(3, size * 0.14) / 2:.0f}px;"
+        f"width:{size * 0.9:.0f}px;height:{max(3, size * 0.14):.0f}px;border-radius:50%;background:rgba(0,0,0,.22)'></div>"
+        for src, x, size, flip in pets)
     return (f"<div style='position:relative;width:{width}px;height:{height}px;overflow:hidden;border-radius:{radius}px'>"
-            f"{layer('background')}{sprites}{layer('foreground')}</div>")
+            f"{layer(f'{mode}.webp', m['width'], m['height'], m['mirror'])}{sprites}{front}{shadows}</div>")
 
 
 @lru_cache(None)
@@ -189,6 +231,7 @@ def settings():
                   + setting_row('Show title and buttons', toggle(True), 'Turn off to show only the scene')
                   + setting_row('Scene', select('Winter Forest'))
                   + setting_row('Scene theme', select('Paseo theme'))
+                  + setting_row('Scene height', select('Normal'))
                   + setting_row('Creature size', select('Medium'), last=True))
     behavior = (setting_row('Movement speed', select('Normal'))
                 + setting_row('Play with ball', toggle(True))
@@ -205,7 +248,7 @@ def settings():
              f"<div style='margin-left:auto'>{toggle(True)}</div></div>"
              f"{card('Appearance', appearance)}{card('Behavior', behavior)}</div>")
     body = (f"<h1>Make it <em>yours</em></h1>"
-            f"<div class='sub'>Position, scene, size, speed, ball games and reactions to your agents.</div>"
+            f"<div class='sub'>Position, scene, height, size, speed, ball games and reactions to your agents.</div>"
             f"<div class='win' style='left:110px;top:320px;width:1380px;height:760px'>{preview}{panel}</div>")
     return page(body)
 
@@ -245,19 +288,17 @@ def catalog():
 
 def scenes():
     picks = [('winter-forest', 'Winter Forest', 'dark'), ('tropical-beach', 'Tropical Beach', 'light'), ('cyberpunk-city', 'Cyberpunk City', 'dark'),
-             ('autumn-forest', 'Autumn Forest', 'light'), ('space', 'Space', 'dark'), ('japanese-village', 'Japanese Village', 'light'),
+             ('golden-cavern', 'Golden Cavern', 'light'), ('space', 'Space', 'dark'), ('japanese-village', 'Japanese Village', 'light'),
              ('crystal-cave', 'Crystal Cave', 'dark'), ('desert', 'Desert', 'light'), ('new-york-city', 'New York City', 'dark'),
              ('sakura-forest', 'Sakura Forest', 'light'), ('ancient-ruins', 'Ancient Ruins', 'dark'), ('magic-forest', 'Magic Forest', 'light')]
-    cast = [poke('pikachu'), poke('charizard'), poke('gengar'), poke('umbreon'), poke('mewtwo'), poke('lucario'),
-            poke('garchomp'), poke('eevee'), poke('dragonite'), poke('espeon'), poke('snorlax'), poke('mew')]
     tiles = ''
     for i, (sid, name, mode) in enumerate(picks):
-        tiles += (f"<div>{scene(sid, mode, 418, 126, [(cast[i], .32 + (i % 3) * .18, 30, i % 2 == 0)], radius=10)}"
+        tiles += (f"<div>{scene(sid, mode, 390, 118, [], radius=10)}"
                   f"<div class='ui' style='display:flex;justify-content:space-between;margin-top:8px;font-size:14px'>"
                   f"<span>{name}</span><span class='muted'>{mode.capitalize()}</span></div></div>")
     body = (f"<h1>A scene for <em>every theme</em></h1>"
-            f"<div class='sub'>12 pixel-art scenes, each drawn in light and dark to follow your Paseo theme.</div>"
-            f"<div style='position:absolute;left:146px;top:296px;display:grid;grid-template-columns:repeat(3,418px);gap:20px 34px'>{tiles}</div>")
+            f"<div class='sub'>13 pixel-art scenes, each drawn in light and dark to follow your Paseo theme.</div>"
+            f"<div style='position:absolute;left:187px;top:300px;display:grid;grid-template-columns:repeat(3,390px);gap:22px 30px'>{tiles}</div>")
     return page(body)
 
 

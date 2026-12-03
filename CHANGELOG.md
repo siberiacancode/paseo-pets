@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Floor strips for all 13 scenes, drawn in front of the pets, so they stand on grass, snow, sand or paving instead of floating. Pets also cast a soft shadow.
+- Crisp sprites: no smoothing, sizes rounded to whole screen pixels.
+- Scenes open on the middle of their panorama and are never taller than a third of their width.
+- New Golden Cavern scene.
+- New wide panoramas for 11 scenes, stored as WebP. The bundle shrinks from about 19 MB to 12 MB.
+- Scene height setting: compact, normal or tall. Pets and the ball scale with the scene.
+- The Pokémon tab comes first in the catalog.
+- Square logo with rounded corners and transparent edges.
 - Position setting: show the scene at the top or bottom of the sidebar.
 - "Show title and buttons" setting to show only the scene.
 - Toolbar buttons and tooltips match Paseo's own icon buttons.

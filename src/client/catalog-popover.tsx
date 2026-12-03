@@ -77,7 +77,7 @@ export const CatalogPopover = ({ theme: hostTheme, close, layout }: PluginPopove
       </View>
 
       <View style={{ flexDirection: 'row', gap: 4 }}>
-        {(['animals', 'pokemon'] as const).map(value => {
+        {(['pokemon', 'animals'] as const).map(value => {
           const selected = pack === value;
           return (
             <Pressable

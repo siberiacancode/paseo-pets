@@ -9,7 +9,7 @@ Add pets from a searchable catalog, or spawn a random one. They move around the 
 own. Click an empty spot to throw a ball and they chase it. Long-press a pet to remove it.
 
 The catalog has dogs, foxes and other animals in several colours, and Pokémon from generations
-I–V with shiny forms. There are 12 pixel-art scenes, each in a light and a dark version that
+I–V with shiny forms. There are 13 pixel-art scenes, each in a light and a dark version that
 follows your Paseo theme.
 
 ## Settings
@@ -19,7 +19,7 @@ Open Settings → Plugins → Paseo Pets.
 - Position: top or bottom of the sidebar. The order inside the bottom section is set in Paseo's
   appearance settings.
 - Show title and buttons: turn off to show only the scene.
-- Scene, scene theme and creature size.
+- Scene, scene theme, scene height and creature size.
 - Movement speed, ball play, and reactions to agent activity.
 - Random spawn pool, maximum number of pets and shiny probability.
 
