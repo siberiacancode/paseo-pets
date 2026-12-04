@@ -13,6 +13,8 @@ import {
   REDUCED_SPEED,
   SCENE_HEIGHTS,
   sceneLayout,
+  SHADOW_COLOR,
+  shadowGeometry,
   sprite,
   step
 } from '@siberia-pets/core';
@@ -210,7 +212,13 @@ export const Scene = ({ settings, assets, available, throws, pets, mode, reduced
 
   const paint = (n: Nodes, f: Frame, species: Species) => {
     if (n.root) n.root.style.transform = `translate(${f.x}px, ${-f.y}px)`;
-    if (n.shadow) n.shadow.style.transform = `translateX(${f.x}px)`;
+    if (n.shadow) {
+      const shadow = shadowGeometry(live.current.size, f.y);
+      n.shadow.style.transform = `translateX(${Math.round(f.x)}px)`;
+      n.shadow.style.width = `${shadow.width}px`;
+      n.shadow.style.left = `${shadow.left}px`;
+      n.shadow.style.opacity = String(shadow.opacity);
+    }
     const uri = sprite(f, species);
     if (n.img) {
       if (uri !== n.uri) {
@@ -242,8 +250,7 @@ export const Scene = ({ settings, assets, available, throws, pets, mode, reduced
     const node = nodes.current.get(id);
     if (node) paint(node, next, species);
   };
-  const shadowW = Math.round(size * 0.55);
-  const shadowH = Math.max(3, Math.round(size * 0.12));
+  const shadow = shadowGeometry(size);
 
   return (
     <div ref={box} className='scene' style={{ height }}>
@@ -297,6 +304,35 @@ export const Scene = ({ settings, assets, available, throws, pets, mode, reduced
           }}
         />
       )}
+      {/* Ground shadows and pets share the foreground occlusion. */}
+      {visible.map((p) => (
+        <div
+          key={p.id}
+          ref={bind(p.id, 'shadow')}
+          style={{
+            left: shadow.left,
+            bottom: Math.round(ground - shadow.height / 2),
+            width: shadow.width,
+            height: shadow.height,
+            opacity: shadow.opacity
+          }}
+          aria-hidden='true'
+          className='shadow'
+        >
+          {[0, 1, 2].map((row) => (
+            <span
+              key={row}
+              style={{
+                backgroundColor: SHADOW_COLOR,
+                top: row * shadow.pixel,
+                height: shadow.pixel,
+                left: row === 1 ? 0 : shadow.inset,
+                right: row === 1 ? 0 : shadow.inset
+              }}
+            />
+          ))}
+        </div>
+      ))}
       {visible.map((p) => (
         <div
           key={p.id}
@@ -339,20 +375,6 @@ export const Scene = ({ settings, assets, available, throws, pets, mode, reduced
           src={layers.background}
         />
       )}
-      {visible.map((p) => (
-        <div
-          key={p.id}
-          ref={bind(p.id, 'shadow')}
-          style={{
-            left: (size - shadowW) / 2,
-            bottom: ground - shadowH / 2,
-            width: shadowW,
-            height: shadowH,
-            borderRadius: shadowH / 2
-          }}
-          className='shadow'
-        />
-      ))}
       <div
         ref={ballNode}
         className='ball'

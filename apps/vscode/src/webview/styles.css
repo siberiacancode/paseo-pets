@@ -67,8 +67,10 @@ img {
 }
 .shadow {
   position: absolute;
-  background: rgb(0 0 0 / 0.22);
   pointer-events: none;
+}
+.shadow span {
+  position: absolute;
 }
 .ball {
   position: absolute;

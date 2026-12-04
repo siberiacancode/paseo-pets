@@ -8,3 +8,4 @@ export * from './engine/step';
 export * from './scene-layout';
 export * from './scene-size';
 export * from './scenes';
+export * from './shadow';

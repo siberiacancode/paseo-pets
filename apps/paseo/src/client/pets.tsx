@@ -17,6 +17,8 @@ import {
   SCENE_HEIGHTS,
   sceneHeight,
   sceneLayout,
+  SHADOW_COLOR,
+  shadowGeometry,
   sprite,
   step
 } from '@siberia-pets/core';
@@ -38,6 +40,9 @@ import { useSurface } from './use-surface';
 
 interface Visual {
   flip: Animated.Value;
+  shadowOpacity: Animated.Value;
+  shadowWidth: Animated.Value;
+  shadowX: Animated.Value;
   uri: string;
   x: Animated.Value;
   y: Animated.Value;
@@ -95,25 +100,34 @@ const Creature = memo(
 const PIXELATED = { imageRendering: 'pixelated' } as unknown as object;
 /** Rounds a sprite size to whole screen pixels so pixel edges stay crisp (see crispSize in core). */
 const crispSize = (wanted: number, ratio = PixelRatio.get()) => crispPixels(wanted, ratio);
-/** A soft oval on the ground under a pet; it follows the pet sideways but stays down when it jumps. */
+/** Pixel steps keep the contact shadow crisp; it stays on the ground during a jump. */
 const Shadow = memo(
   ({ visual, size, ground }: { visual: Visual; size: number; ground: number }) => {
-    const w = Math.round(size * 0.55);
-    const h = Math.max(3, Math.round(size * 0.12));
+    const shadow = shadowGeometry(size);
     return (
       <Animated.View
         style={{
           position: 'absolute',
-          left: (size - w) / 2,
-          bottom: ground - h / 2,
-          width: w,
-          height: h,
-          borderRadius: h / 2,
-          backgroundColor: 'rgba(0,0,0,0.22)',
-          transform: [{ translateX: visual.x }]
+          left: 0,
+          bottom: Math.round(ground - shadow.height / 2),
+          width: visual.shadowWidth,
+          height: shadow.height,
+          opacity: visual.shadowOpacity,
+          transform: [{ translateX: visual.shadowX }]
         }}
         pointerEvents='none'
-      />
+      >
+        {[0, 1, 2].map((row) => (
+          <View
+            key={row}
+            style={{
+              height: shadow.pixel,
+              marginHorizontal: row === 1 ? 0 : shadow.inset,
+              backgroundColor: SHADOW_COLOR
+            }}
+          />
+        ))}
+      </Animated.View>
     );
   }
 );
@@ -169,7 +183,11 @@ export const Pets = (
         if (!frames.current.has(p.id)) {
           const f = initialFrame(p, byId.get(p.species)!, width, size);
           frames.current.set(p.id, f);
+          const shadow = shadowGeometry(size, f.y);
           visuals.current.set(p.id, {
+            shadowX: new Animated.Value(Math.round(f.x) + shadow.left),
+            shadowWidth: new Animated.Value(shadow.width),
+            shadowOpacity: new Animated.Value(shadow.opacity),
             x: new Animated.Value(f.x),
             y: new Animated.Value(-f.y),
             flip: new Animated.Value(facing(f, byId.get(p.species)!)),
@@ -244,6 +262,10 @@ export const Pets = (
       );
       frames.current.set(id, next.frame);
       const v = visuals.current.get(id)!;
+      const shadow = shadowGeometry(size, next.frame.y);
+      v.shadowX.setValue(Math.round(next.frame.x) + shadow.left);
+      v.shadowWidth.setValue(shadow.width);
+      v.shadowOpacity.setValue(shadow.opacity);
       v.x.setValue(next.frame.x);
       v.y.setValue(-next.frame.y);
       v.flip.setValue(facing(next.frame, species));
@@ -397,6 +419,12 @@ export const Pets = (
             onStartShouldSetResponder={() => true}
           />
         )}
+        {/* Ground shadows and pets share the foreground occlusion. */}
+        {doc.status === 'ready' &&
+          visible.map((id) => {
+            const visual = visuals.current.get(id);
+            return visual ? <Shadow key={id} ground={ground} size={size} visual={visual} /> : null;
+          })}
         {doc.status === 'ready' &&
           visible.map((id) => {
             const visual = visuals.current.get(id);
@@ -427,11 +455,6 @@ export const Pets = (
             uri={layers.background}
           />
         )}
-        {doc.status === 'ready' &&
-          visible.map((id) => {
-            const visual = visuals.current.get(id);
-            return visual ? <Shadow key={id} ground={ground} size={size} visual={visual} /> : null;
-          })}
         {ballVisible && (
           <Animated.View
             style={{
