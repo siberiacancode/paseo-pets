@@ -7,7 +7,7 @@ export const animeCharacters = [
     frameHeight: 64,
     footY: 60,
     behavior: {
-      speed: 42,
+      speed: 30,
       weights: {
         idle: 3,
         walk: 5,
@@ -59,7 +59,7 @@ export const animeCharacters = [
     frameHeight: 64,
     footY: 60,
     behavior: {
-      speed: 48,
+      speed: 30,
       weights: {
         idle: 3,
         walk: 5,
@@ -85,7 +85,7 @@ export const animeCharacters = [
     frameHeight: 64,
     footY: 60,
     behavior: {
-      speed: 46,
+      speed: 30,
       weights: {
         idle: 3,
         walk: 5,
@@ -111,7 +111,7 @@ export const animeCharacters = [
     frameHeight: 64,
     footY: 60,
     behavior: {
-      speed: 34,
+      speed: 30,
       weights: {
         idle: 5,
         walk: 5,
@@ -137,7 +137,7 @@ export const animeCharacters = [
     frameHeight: 64,
     footY: 60,
     behavior: {
-      speed: 46,
+      speed: 30,
       weights: {
         idle: 3,
         walk: 5,
@@ -163,7 +163,7 @@ export const animeCharacters = [
     frameHeight: 64,
     footY: 60,
     behavior: {
-      speed: 38,
+      speed: 30,
       weights: {
         idle: 5,
         walk: 4,
@@ -189,7 +189,7 @@ export const animeCharacters = [
     frameHeight: 64,
     footY: 60,
     behavior: {
-      speed: 42,
+      speed: 30,
       weights: {
         idle: 3,
         walk: 5,
@@ -215,7 +215,7 @@ export const animeCharacters = [
     frameHeight: 64,
     footY: 60,
     behavior: {
-      speed: 42,
+      speed: 30,
       weights: {
         idle: 3,
         walk: 5,
@@ -241,7 +241,7 @@ export const animeCharacters = [
     frameHeight: 64,
     footY: 60,
     behavior: {
-      speed: 42,
+      speed: 30,
       weights: {
         idle: 3,
         walk: 5,

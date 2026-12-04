@@ -216,18 +216,19 @@ export const Scene = ({ settings, assets, available, throws, pets, mode, reduced
   const paint = (n: Nodes, f: Frame, species: Species, seconds = 0) => {
     n.bodyTime = n.bodyState === f.state ? n.bodyTime + Math.min(0.1, Math.max(0, seconds)) : 0;
     n.bodyState = f.state;
+    const renderScale = species.renderScale ?? 1;
     const pose = bodyPose(
       species.behavior.states[f.state]?.bodyMotion ?? 'none',
       n.bodyTime,
-      live.current.size,
+      live.current.size * renderScale,
       live.current.reduced
     );
     if (n.root) n.root.style.transform = `translate(${f.x}px, ${-f.y}px)`;
     if (n.shadow) {
       const shadow = shadowGeometry(live.current.size, f.y);
       n.shadow.style.transform = `translateX(${Math.round(f.x)}px)`;
-      n.shadow.style.width = `${shadow.width}px`;
-      n.shadow.style.left = `${shadow.left}px`;
+      n.shadow.style.width = `${Math.round(shadow.width * renderScale)}px`;
+      n.shadow.style.left = `${Math.round((live.current.size - shadow.width * renderScale) / 2)}px`;
       n.shadow.style.opacity = String(shadow.opacity);
     }
     const uri = sprite(f, species);
@@ -237,7 +238,7 @@ export const Scene = ({ settings, assets, available, throws, pets, mode, reduced
         n.img.src = uri;
       }
       n.img.style.transformOrigin = `50% ${species.geometry ? (species.geometry.footY / species.geometry.height) * 100 : 100}%`;
-      n.img.style.transform = `translateY(${pose.offsetY}px) scaleX(${facing(f, species)}) scaleY(${pose.scaleY})`;
+      n.img.style.transform = `translateY(${pose.offsetY}px) scaleX(${facing(f, species) * renderScale}) scaleY(${pose.scaleY * renderScale})`;
     }
   };
   const bind = (id: string, part: 'img' | 'root' | 'shadow') => (el: HTMLElement | null) => {

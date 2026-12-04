@@ -60,10 +60,12 @@ const Creature = memo(
     ground,
     onGreet,
     name,
-    anchor
+    anchor,
+    renderScale
   }: {
     name: string;
     anchor: number;
+    renderScale: number;
     onGreet: () => void;
     visual: Visual;
     size: number;
@@ -103,6 +105,7 @@ const Creature = memo(
                 transformOrigin: `50% ${anchor * 100}%`,
                 transform: [
                   { translateY: visual.bodyY },
+                  { scale: renderScale },
                   { scaleX: visual.flip },
                   { scaleY: visual.bodyScale }
                 ]
@@ -288,17 +291,20 @@ export const Pets = (
       v.bodyTime =
         v.bodyState === next.frame.state ? v.bodyTime + Math.min(0.1, Math.max(0, seconds)) : 0;
       v.bodyState = next.frame.state;
+      const renderScale = species.renderScale ?? 1;
       const pose = bodyPose(
         species.behavior.states[next.frame.state]?.bodyMotion ?? 'none',
         v.bodyTime,
-        size,
+        size * renderScale,
         reduced
       );
       v.bodyY.setValue(pose.offsetY);
       v.bodyScale.setValue(pose.scaleY);
       const shadow = shadowGeometry(size, next.frame.y);
-      v.shadowX.setValue(Math.round(next.frame.x) + shadow.left);
-      v.shadowWidth.setValue(shadow.width);
+      v.shadowX.setValue(
+        Math.round(next.frame.x) + Math.round((size - shadow.width * renderScale) / 2)
+      );
+      v.shadowWidth.setValue(Math.round(shadow.width * renderScale));
       v.shadowOpacity.setValue(shadow.opacity);
       v.x.setValue(next.frame.x);
       v.y.setValue(-next.frame.y);
@@ -465,6 +471,7 @@ export const Pets = (
             return visual ? (
               <Creature
                 key={id}
+                renderScale={byId.get(frames.current.get(id)!.species)!.renderScale ?? 1}
                 anchor={(() => {
                   const geometry = byId.get(frames.current.get(id)!.species)!.geometry;
                   return geometry ? geometry.footY / geometry.height : 1;

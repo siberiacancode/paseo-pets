@@ -19,6 +19,8 @@ export interface Species {
   /** Ready-to-display name; interfaces must preserve its spelling and case. */
   name: string;
   pack: keyof typeof PACK_LABELS;
+  /** Visual scale around the foot anchor, independent of movement speed. */
+  renderScale?: number;
   variant: string;
   walk: string;
 }
@@ -56,6 +58,7 @@ export function createCatalog(resolve: (path: string) => string) {
       id: `${pack}:${name}:${variant}`,
       name: name.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase()),
       pack,
+      renderScale: pack === 'animals' && name === 'dog' ? 0.84 : 1,
       variant,
       generation,
       ...(dexId == null ? {} : { dexId }),
@@ -73,6 +76,7 @@ export function createCatalog(resolve: (path: string) => string) {
       id: `anime:${character.id}:default`,
       name: character.name,
       pack: 'anime',
+      renderScale: 1.25,
       variant: 'default',
       generation: 0,
       frames,

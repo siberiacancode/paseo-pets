@@ -32,6 +32,13 @@ const speeds: Record<string, number> = {
   raccoon: 3
 };
 
+const sizeSpeed = [
+  { max: 20, multiplier: 0.5 },
+  { max: 32, multiplier: 0.75 },
+  { max: 63, multiplier: 1 },
+  { max: Infinity, multiplier: 1.25 }
+];
+
 const animationStates: Record<string, string> = {
   sitIdle: 'idle',
   walkLeft: 'walk',
@@ -151,7 +158,7 @@ export function createAnimalBehavior(
   return {
     initial: 'sitIdle',
     initialHold: 5,
-    speed: (pokemon ? 3 : (speeds[key] ?? 3)) * 10,
+    speed: (pokemon ? 3 : (speeds[key] ?? 3)) * 10 * (!pokemon && key === 'dog' ? 0.9 : 1),
     speedVariation: [0.7, 1.3],
     states,
     chase: 'chase',
@@ -163,14 +170,7 @@ export function createAnimalBehavior(
       permission: ['standRight', 'sitIdle'],
       completed: ['swipe', 'sitIdle']
     },
-    sizeSpeed: pokemon
-      ? [
-          { max: 20, multiplier: 0.5 },
-          { max: 32, multiplier: 0.75 },
-          { max: 63, multiplier: 1 },
-          { max: Infinity, multiplier: 1.25 }
-        ]
-      : undefined
+    sizeSpeed: pokemon ? sizeSpeed : undefined
   };
 }
 
@@ -200,7 +200,7 @@ export function createWeightedBehavior(
             : 'none',
       sprite: state,
       motion: state === 'walk' || state === 'run' ? 'walk' : 'still',
-      speed: state === 'run' ? 1.8 : 1,
+      speed: state === 'run' ? 1.6 : 1,
       duration: [source.holdMin, source.holdMax],
       next,
       turnAtEdge: true,
@@ -211,7 +211,7 @@ export function createWeightedBehavior(
     bodyMotion: 'run',
     sprite: frames.run ? 'run' : 'walk',
     motion: 'chase',
-    speed: 1.8,
+    speed: 1.6,
     duration: [Infinity, Infinity],
     next
   };
@@ -225,7 +225,8 @@ export function createWeightedBehavior(
   return {
     initial: 'idle',
     initialHold: 2,
-    speed: source.speed,
+    speed: source.speed * 0.9,
+    sizeSpeed,
     speedVariation: [1, 1],
     states,
     chase: 'chase',
