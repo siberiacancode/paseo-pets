@@ -18,12 +18,15 @@ Pixel pets that walk and play in a tiny world inside Paseo, VS Code and Orca. Hu
 | [Pixel Pets](apps/vscode)  | [VS Code](https://code.visualstudio.com), Cursor, Windsurf: Explorer section | [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=siberiacancode.vscode-pixel-pets) · [Open VSX](https://open-vsx.org/extension/siberiacancode/vscode-pixel-pets) |
 | [Pets for Orca](apps/orca) | [Orca](https://orca.dev) right sidebar                                       | [Orca plugin directory](https://orca.dev/plugins/siberiacancode/siberia-pets)                                                                                                                   |
 
+[Anime Pets](apps/anime-vscode) is also maintained here as a separate VS Code extension. Its existing identity, artwork notices and saved-state format are preserved.
+
 ## Repository
 
 ```
 apps/paseo        Paseo Pets
 apps/orca         Pets for Orca
 apps/vscode       Pixel Pets for VS Code
+apps/anime-vscode Anime Pets for VS Code
 packages/core     pet engine, catalog and scenes shared by the plugins
 packages/assets   sprites, scenes, logo and third-party licenses
 tooling           store screenshots (screenshots.py), scene import, Orca panel preview, banner

@@ -1,0 +1,211 @@
+{
+  "publisher": "VLADISLAW9",
+  "name": "anime-pets",
+  "displayName": "Anime Pets",
+  "type": "module",
+  "version": "0.1.10",
+  "private": true,
+  "description": "Offline pixel anime companions for your editor and sidebar.",
+  "license": "UNLICENSED",
+  "categories": [
+    "Other"
+  ],
+  "main": "./dist/extension.cjs",
+  "engines": {
+    "vscode": "^1.96.0",
+    "node": ">=22.12.0"
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "animePets.open",
+        "title": "Open Scene",
+        "category": "Anime Pets"
+      },
+      {
+        "command": "animePets.sidebar",
+        "title": "Show Sidebar",
+        "category": "Anime Pets"
+      },
+      {
+        "command": "animePets.sidebar.characters",
+        "title": "\u0414\u043e\u0431\u0430\u0432\u0438\u0442\u044c \u043f\u0435\u0440\u0441\u043e\u043d\u0430\u0436\u0430",
+        "category": "Anime Pets",
+        "icon": "$(add)"
+      },
+      {
+        "command": "animePets.panel.characters",
+        "title": "\u0414\u043e\u0431\u0430\u0432\u0438\u0442\u044c \u043f\u0435\u0440\u0441\u043e\u043d\u0430\u0436\u0430",
+        "category": "Anime Pets",
+        "icon": "$(add)"
+      },
+      {
+        "command": "animePets.sidebar.backgrounds",
+        "title": "\u041e\u043a\u0440\u0443\u0436\u0435\u043d\u0438\u0435",
+        "category": "Anime Pets",
+        "icon": "$(file-media)"
+      },
+      {
+        "command": "animePets.panel.backgrounds",
+        "title": "\u041e\u043a\u0440\u0443\u0436\u0435\u043d\u0438\u0435",
+        "category": "Anime Pets",
+        "icon": "$(file-media)"
+      },
+      {
+        "command": "animePets.remove",
+        "title": "\u0423\u0434\u0430\u043b\u0438\u0442\u044c \u043f\u0435\u0440\u0441\u043e\u043d\u0430\u0436\u0430",
+        "category": "Anime Pets",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "animePets.rename",
+        "title": "\u041f\u0435\u0440\u0435\u0438\u043c\u0435\u043d\u043e\u0432\u0430\u0442\u044c \u043f\u0435\u0440\u0441\u043e\u043d\u0430\u0436\u0430",
+        "category": "Anime Pets"
+      },
+      {
+        "command": "animePets.random",
+        "title": "\u0414\u043e\u0431\u0430\u0432\u0438\u0442\u044c \u0441\u043b\u0443\u0447\u0430\u0439\u043d\u043e\u0433\u043e \u043f\u0435\u0440\u0441\u043e\u043d\u0430\u0436\u0430",
+        "category": "Anime Pets",
+        "icon": "$(question)"
+      },
+      {
+        "command": "animePets.clear",
+        "title": "\u0423\u0434\u0430\u043b\u0438\u0442\u044c \u0432\u0441\u0435\u0445 \u043f\u0435\u0440\u0441\u043e\u043d\u0430\u0436\u0435\u0439",
+        "category": "Anime Pets",
+        "icon": "$(clear-all)"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "animePets",
+          "title": "Anime Pets",
+          "icon": "assets/pets.svg"
+        }
+      ]
+    },
+    "views": {
+      "animePets": [
+        {
+          "type": "webview",
+          "id": "animePets.scene",
+          "name": "Anime Pets",
+          "contextualTitle": "Anime Pets"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "animePets.sidebar.characters",
+          "when": "view == animePets.scene",
+          "group": "navigation@1"
+        },
+        {
+          "command": "animePets.sidebar.backgrounds",
+          "when": "view == animePets.scene",
+          "group": "navigation@3"
+        },
+        {
+          "command": "animePets.remove",
+          "when": "view == animePets.scene",
+          "group": "navigation@4"
+        },
+        {
+          "command": "animePets.random",
+          "when": "view == animePets.scene",
+          "group": "navigation@2"
+        },
+        {
+          "command": "animePets.clear",
+          "when": "view == animePets.scene",
+          "group": "navigation@5"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "animePets.panel.characters",
+          "when": "activeWebviewPanelId == animePets.panel",
+          "group": "navigation@1"
+        },
+        {
+          "command": "animePets.panel.backgrounds",
+          "when": "activeWebviewPanelId == animePets.panel",
+          "group": "navigation@3"
+        },
+        {
+          "command": "animePets.remove",
+          "when": "activeWebviewPanelId == animePets.panel",
+          "group": "navigation@4"
+        },
+        {
+          "command": "animePets.random",
+          "when": "activeWebviewPanelId == animePets.panel",
+          "group": "navigation@2"
+        },
+        {
+          "command": "animePets.clear",
+          "when": "activeWebviewPanelId == animePets.panel",
+          "group": "navigation@5"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "animePets.panel.characters",
+          "when": "false"
+        },
+        {
+          "command": "animePets.panel.backgrounds",
+          "when": "false"
+        }
+      ]
+    },
+    "configurationDefaults": {
+      "workbench.view.alwaysShowHeaderActions": true
+    }
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "oxfmt .",
+    "format:check": "oxfmt --check .",
+    "test": "node --import tsx --test src/**/*.test.ts",
+    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build",
+    "vscode:prepublish": "pnpm build",
+    "package": "pnpm check && mkdir -p dist-vsix && vsce package --no-dependencies --allow-missing-repository --no-rewrite-relative-links --skip-license --out dist-vsix/anime-pets-0.1.10.vsix",
+    "test:ui": "playwright test",
+    "test:extension": "node scripts/smoke.mjs",
+    "test:native-ui": "node scripts/native-ui.mjs"
+  },
+  "dependencies": {
+    "@siberiacancode/reactuse": "^1.0.22",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^22.0.0",
+    "@types/react": "~19.2.0",
+    "@types/react-dom": "~19.2.0",
+    "@types/vscode": "~1.96.0",
+    "@vscode/vsce": "^3.7.0",
+    "esbuild": "^0.27.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.0.0"
+  }
+}
