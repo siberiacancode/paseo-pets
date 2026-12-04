@@ -1,7 +1,7 @@
 // Paseo plugins must bundle their images, so every sprite and scene is inlined as a data URI.
 const files = import.meta.glob<string>(
   [
-    '../../../../packages/assets/{animals,pokemon}/**/*.gif',
+    '../../../../packages/assets/{animals,pokemon,anime}/**/*.gif',
     '../../../../packages/assets/scenes/**/*.webp'
   ],
   {

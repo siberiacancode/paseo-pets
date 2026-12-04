@@ -1,5 +1,5 @@
 // State transitions for each animal sprite set.
-export const sequences: Record<string, Record<string, string[]>> = {
+export const sequences: Record<string, Partial<Record<string, string[]>>> = {
   clippy: {
     sitIdle: ['walkRight', 'runRight'],
     walkRight: ['walkLeft', 'runLeft'],

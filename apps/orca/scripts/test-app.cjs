@@ -13,7 +13,7 @@ assert.equal(manifest.execution, 'sandboxed-ui');
 const scenes = [
   ...fs
     .readFileSync('../../packages/core/src/scenes.ts', 'utf8')
-    .matchAll(/\{ id: '([\w-]+)', name: '([^']+)'/g)
+    .matchAll(/\{\s*id:\s*'([\w-]+)',\s*name:\s*'([^']+)'/g)
 ];
 const scene = manifest.contributes.settings.find((s) => s.key === 'scene');
 assert.deepEqual(

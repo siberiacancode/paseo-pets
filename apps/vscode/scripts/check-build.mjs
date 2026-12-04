@@ -9,7 +9,7 @@ assert(view.includes('acquireVsCodeApi'), 'Webview script is incomplete');
 await stat('dist/webview.css');
 const files = (dir) =>
   readdir(dir, { recursive: true }).then((l) => l.filter((f) => /\.(gif|webp)$/.test(f)));
-for (const dir of ['animals', 'pokemon', 'scenes']) {
+for (const dir of ['animals', 'pokemon', 'anime', 'scenes']) {
   assert.equal(
     (await files(`dist/assets/${dir}`)).length,
     (await files(`../../packages/assets/${dir}`)).length,

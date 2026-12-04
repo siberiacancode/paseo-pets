@@ -114,7 +114,7 @@ export const SettingsScreen = ({ theme }: PluginSurfaceProps) => {
           <SettingsSelect
             disabled={!ready}
             label='Random spawn pool'
-            options={options(['all', 'animals', 'pokemon'])}
+            options={options(['all', 'animals', 'pokemon', 'anime'])}
             value={s.randomSpawnPool}
             onValueChange={(v) => change('randomSpawnPool', v as Settings['randomSpawnPool'])}
           />

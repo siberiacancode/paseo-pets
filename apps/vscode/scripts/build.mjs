@@ -29,7 +29,7 @@ await build({
   define: { 'process.env.NODE_ENV': '"production"' }
 });
 await cp('src/webview/styles.css', 'dist/webview.css');
-for (const dir of ['animals', 'pokemon', 'scenes'])
+for (const dir of ['animals', 'pokemon', 'anime', 'scenes'])
   await cp(`${ASSETS}/${dir}`, `dist/assets/${dir}`, { recursive: true });
 await cp(`${ASSETS}/licenses`, 'licenses', { recursive: true });
 await cp('../../LICENSE', 'LICENSE');

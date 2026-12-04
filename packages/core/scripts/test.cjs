@@ -51,7 +51,7 @@ const onDisk = (dir) =>
     .map((file) => `${dir}/${file.split(path.sep).join('/')}`);
 const used = new Set([...core.spritePaths, ...core.scenePaths]);
 assert.deepEqual(
-  [...onDisk('animals'), ...onDisk('pokemon'), ...onDisk('scenes')].filter(
+  [...onDisk('animals'), ...onDisk('pokemon'), ...onDisk('anime'), ...onDisk('scenes')].filter(
     (file) => !used.has(file)
   ),
   [],
@@ -80,18 +80,20 @@ const animal = {
   idle: 'idle',
   walk: 'walk'
 };
+animal.behavior = core.createAnimalBehavior(animal.name, animal.frames);
 const pokemon = {
   ...animal,
   name: 'pikachu',
   pack: 'pokemon',
   frames: { idle: 'idle', walk: 'walk', walk_left: 'left' }
 };
+pokemon.behavior = core.createAnimalBehavior(pokemon.name, pokemon.frames, true);
 const seed = {
   ...initialFrame({ id: '1', species: 'cat' }, animal, 200, 30),
   x: 50,
-  speed: 3,
+  speed: 30,
   state: 'walkRight',
-  ticks: 0
+  remaining: 5
 };
 let next = step(seed, animal, 200, 100, 30, 1, null, 'idle').frame;
 assert.equal(next.x, 53);
@@ -125,7 +127,12 @@ for (let i = 0; i < 500; i++) {
   assert(b.x >= 4 && b.x <= 196 && b.y >= 4 && b.y <= 96);
 }
 assert.equal(
-  initialFrame({ id: '2', species: 'rocky' }, { ...animal, name: 'rocky' }, 200, 30).speed,
+  initialFrame(
+    { id: '2', species: 'rocky' },
+    { ...animal, name: 'rocky', behavior: core.createAnimalBehavior('rocky', animal.frames) },
+    200,
+    30
+  ).speed,
   0
 );
 for (let i = 0; i < 1000; i++) {
@@ -206,6 +213,7 @@ assert(searchCatalog(catalog, 'animals', 'dog', false).every((p) => p.pack === '
 
 // Agent reactions
 const cat = { ...animal, frames: { ...animal.frames, lie: 'lie', swipe: 'swipe' } };
+cat.behavior = core.createAnimalBehavior(cat.name, cat.frames);
 const ground = { ...seed, state: 'walkRight', y: 0, direction: 1 };
 assert.equal(reactToActivity(ground, cat, 'working', false).state, 'runRight');
 assert.equal(reactToActivity(ground, cat, 'working', true).state, 'sitIdle');
@@ -227,3 +235,162 @@ for (const ratio of [1, 1.25, 1.5, 2])
 console.log(
   `Core tests passed: engine, agent reactions, ${count} scene and height pairs, ${layouts} scene layouts, ${catalog.length} species, every asset present and used.`
 );
+
+// Should expose anime characters through the same catalog, resolver and search as other packs.
+const anime = catalog.filter((s) => s.pack === 'anime');
+assert(anime.length >= 3);
+assert(searchCatalog(catalog, 'anime', 'Naruto', false).some((s) => s.name === 'Naruto'));
+assert(anime.every((s) => s.geometry.footY <= s.geometry.height));
+const naruto = anime.find((s) => s.name === 'Naruto');
+const animeSeed = {
+  ...initialFrame({ id: 'anime', species: naruto.id }, naruto, 1000, 64),
+  x: 100,
+  state: 'walk',
+  remaining: 4
+};
+// Should move the same distance at different callback rates and cap gaps after a pause.
+const fullStep = step(animeSeed, naruto, 1000, 200, 64, 1, null, 'idle', 0.1).frame;
+let splitStep = animeSeed;
+for (let i = 0; i < 10; i++)
+  splitStep = step(splitStep, naruto, 1000, 200, 64, 1, null, 'idle', 0.01).frame;
+assert(Math.abs(fullStep.x - splitStep.x) < 1e-9);
+assert(Math.abs(fullStep.remaining - splitStep.remaining) < 1e-9);
+assert.equal(step(animeSeed, naruto, 1000, 200, 64, 1, null, 'idle', 10).frame.x, fullStep.x);
+assert.equal(step(animeSeed, naruto, 1000, 200, 64, 1, null, 'idle', 0).frame, animeSeed);
+assert.equal(step(seed, animal, 200, 100, 30, 1, null, 'idle', 0.05).frame.x, 51.5);
+// Should select every configured weighted state without hardcoded character names.
+let roll = 0;
+const choices = naruto.behavior.states.walk.next;
+const total = choices.reduce((sum, choice) => sum + choice.weight, 0);
+for (const { state, weight } of choices) {
+  const value = (roll + weight / 2) / total;
+  const frame = step(
+    { ...animeSeed, remaining: 0 },
+    naruto,
+    1000,
+    200,
+    64,
+    1,
+    null,
+    'idle',
+    0.1,
+    () => value
+  ).frame;
+  assert.equal(frame.state, state);
+  assert.equal(sprite(frame, naruto), naruto.frames[state]);
+  roll += weight;
+}
+// Should clamp on resize, catch balls and use supported agent reactions.
+const small = step(animeSeed, naruto, 20, 20, 64, 1, null, 'idle').frame;
+assert.equal(small.x, 0);
+assert.equal(small.y, 0);
+const catchResult = step(
+  animeSeed,
+  naruto,
+  1000,
+  200,
+  64,
+  1,
+  { x: 132, y: 4, vx: 0, vy: 0, age: 0 },
+  'idle'
+);
+assert(catchResult.caught);
+assert.equal(sprite(catchResult.frame, naruto), naruto.frames.happy);
+for (const [activity, state] of [
+  ['working', 'run'],
+  ['error', 'sleep'],
+  ['completed', 'happy'],
+  ['permission', 'happy']
+])
+  assert.equal(reactToActivity(animeSeed, naruto, activity, false).state, state);
+assert.equal(reactToActivity(animeSeed, naruto, 'working', true).state, 'idle');
+assert.equal(core.cheer(animeSeed, naruto).state, 'happy');
+console.log('Unified catalog and elapsed-time behavior checks passed.');
+
+// Should align transparent GIF canvases by their feet and ignore unavailable weighted animations.
+assert.equal(core.footOffset(naruto, 64), 4);
+assert.equal(core.footOffset(animal, 64), 0);
+const limited = {
+  ...naruto,
+  behavior: core.createWeightedBehavior(
+    { speed: 42, holdMin: 2, holdMax: 6, weights: { missing: 100, idle: 1 } },
+    naruto.frames
+  )
+};
+assert.equal(
+  step({ ...animeSeed, remaining: 0 }, limited, 1000, 200, 64, 1, null, 'idle', 0.1, () => 0).frame
+    .state,
+  'idle'
+);
+
+// Should give every catalog entry a complete graph with only supported animation references.
+for (const species of catalog) {
+  const behavior = species.behavior;
+  for (const name of [behavior.initial, behavior.chase, behavior.caught])
+    assert(behavior.states[name], `${species.id}: missing ${name}`);
+  for (const state of Object.values(behavior.states)) {
+    assert(species.frames[state.sprite], `${species.id}: missing ${state.sprite} animation`);
+    if (state.leftSprite) assert(species.frames[state.leftSprite]);
+    assert(state.duration[0] > 0 && state.duration[1] >= state.duration[0]);
+    for (const choice of state.next) assert(choice.weight > 0 && behavior.states[choice.state]);
+  }
+  let frame = initialFrame({ id: 'check', species: species.id }, species, 240, 32, () => 0.5);
+  for (let i = 0; i < 80; i++) {
+    frame = step(frame, species, 240, 104, 32, 1, null, 'idle', 0.1, () => 0.5).frame;
+    assert(Number.isFinite(frame.x) && frame.x >= 0 && frame.x <= 196);
+    assert(Number.isFinite(frame.y) && frame.y >= 0 && frame.y <= 72);
+    assert(!Number.isNaN(frame.remaining));
+    assert(behavior.states[frame.state]);
+  }
+}
+
+// Should run behavior from data regardless of the character's name or pack.
+const renamed = { ...animal, name: 'New character', pack: 'anime' };
+assert.deepEqual(
+  step(seed, animal, 200, 100, 30, 1, null, 'idle', 0.1, () => 0.5),
+  step(seed, renamed, 200, 100, 30, 1, null, 'idle', 0.1, () => 0.5)
+);
+const squirrel = {
+  ...animal,
+  name: 'squirrel',
+  frames: { ...animal.frames, walldig: 'dig', wallnap: 'nap' }
+};
+squirrel.behavior = core.createAnimalBehavior(squirrel.name, squirrel.frames);
+let climbing = {
+  ...initialFrame({ id: 'squirrel', species: 'squirrel' }, squirrel, 200, 30),
+  x: 0,
+  y: 0,
+  state: 'climbWallLeft',
+  remaining: 5
+};
+assert.equal(step(climbing, squirrel, 200, 100, 30, 1, null, 'idle').frame.y, 7);
+// Should preserve the full climb, dig, nap, hang, fall and landing cycle.
+const visited = new Set([climbing.state]);
+for (let i = 0; i < 500; i++) {
+  climbing = step(climbing, squirrel, 200, 100, 30, 1, null, 'idle', 0.1, () => 0).frame;
+  visited.add(climbing.state);
+  if (climbing.state === 'land') break;
+}
+for (const state of [
+  'climbWallLeft',
+  'wallDigLeft',
+  'wallNap',
+  'wallHangLeft',
+  'jumpDownLeft',
+  'land'
+])
+  assert(visited.has(state), `Lost wall state: ${state}`);
+assert.equal(climbing.y, 0);
+// Should prevent climbing away from a wall and preserve left-facing Pokémon GIFs.
+const nearWall = { ...seed, state: 'walkLeft', x: 60, remaining: 0 };
+for (const roll of [0, 0.5, 0.99])
+  assert.notEqual(
+    step(nearWall, animal, 200, 100, 30, 1, null, 'idle', 0.1, () => roll).frame.state,
+    'climbWallLeft'
+  );
+assert.equal(facing({ ...seed, state: 'walkLeft', direction: -1 }, pokemon), 1);
+console.log('All 1260 behavior graphs and special animal abilities passed.');
+
+// Should greet without randomly reversing and retain directional sprites while chasing.
+assert.equal(core.cheer({ ...animeSeed, direction: -1 }, naruto).direction, -1);
+assert.equal(sprite({ ...seed, state: pokemon.behavior.chase, direction: -1 }, pokemon), 'left');

@@ -11,7 +11,7 @@ const props = pkg.contributes.configuration.properties;
 const scenes = [
   ...fs
     .readFileSync('../../packages/core/src/scenes.ts', 'utf8')
-    .matchAll(/\{ id: '([\w-]+)', name: '([^']+)'/g)
+    .matchAll(/\{\s*id:\s*'([\w-]+)',\s*name:\s*'([^']+)'/g)
 ];
 assert.deepEqual(
   props['pixelPets.scene'].enum,

@@ -140,8 +140,8 @@
         "key": "randomSpawnPool",
         "title": "Random pet pool",
         "type": "string",
-        "enum": ["all", "animals", "pokemon"],
-        "enumLabels": ["All", "Animals", "Pokémon"],
+        "enum": ["all", "animals", "pokemon", "anime"],
+        "enumLabels": ["All", "Animals", "Pokémon", "Anime"],
         "default": "all"
       },
       {

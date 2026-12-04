@@ -126,7 +126,9 @@ export function activate(context: vscode.ExtensionContext) {
         { label: shiny ? 'Pokémon · shiny' : 'Pokémon', kind: vscode.QuickPickItemKind.Separator },
         ...pokemon.map(row),
         { label: 'Animals', kind: vscode.QuickPickItemKind.Separator },
-        ...animals.map(row)
+        ...animals.map(row),
+        { label: 'Anime', kind: vscode.QuickPickItemKind.Separator },
+        ...catalog.filter((s) => s.pack === 'anime').map(row)
       ];
       picker.buttons = [sparkle(shiny)];
     };

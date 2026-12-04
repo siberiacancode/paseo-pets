@@ -29,7 +29,7 @@ export const Catalog = ({ onAdd, full }: { onAdd: (species: string) => void; ful
         />
       </label>
       <div className='tabs' role='tablist'>
-        {(['pokemon', 'animals'] as const).map((value) => (
+        {(['pokemon', 'animals', 'anime'] as const).map((value) => (
           <button
             key={value}
             aria-selected={pack === value}
@@ -41,7 +41,7 @@ export const Catalog = ({ onAdd, full }: { onAdd: (species: string) => void; ful
               setQuery('');
             }}
           >
-            {value === 'pokemon' ? 'Pokémon' : 'Animals'}
+            {value === 'pokemon' ? 'Pokémon' : value === 'anime' ? 'Anime' : 'Animals'}
           </button>
         ))}
       </div>

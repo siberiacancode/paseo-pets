@@ -1,0 +1,224 @@
+import type { Behavior, BehaviorState, Transition } from './behavior';
+
+import { sequences } from './engine/sequences';
+
+const speeds: Record<string, number> = {
+  bunny: 5,
+  cat: 3,
+  chicken: 3,
+  deno: 2,
+  dog: 3,
+  finley: 3,
+  fox: 4,
+  frog: 3,
+  crab: 2,
+  clippy: 2,
+  mod: 3,
+  totoro: 3,
+  snail: 1,
+  snake: 1,
+  squirrel: 5,
+  rubberduck: 4,
+  zappy: 5,
+  rocky: 0,
+  cockatiel: 3,
+  monkey: 3,
+  rat: 3,
+  turtle: 1,
+  horse: 3,
+  panda: 2,
+  morph: 3,
+  skeleton: 3,
+  raccoon: 3
+};
+
+const animationStates: Record<string, string> = {
+  sitIdle: 'idle',
+  walkLeft: 'walk',
+  walkRight: 'walk',
+  runLeft: 'walk_fast',
+  runRight: 'walk_fast',
+  lie: 'lie',
+  standLeft: 'stand',
+  standRight: 'stand',
+  climbWallLeft: 'wallclimb',
+  wallHangLeft: 'wallgrab',
+  wallDigLeft: 'walldig',
+  wallNap: 'wallnap',
+  jumpDownLeft: 'fall_from_grab',
+  land: 'land',
+  swipe: 'swipe',
+  idleWithBall: 'with_ball',
+  chase: 'run'
+};
+const simpleTransitions = {
+  sitIdle: ['walkLeft', 'walkRight'],
+  walkLeft: ['sitIdle', 'walkRight'],
+  walkRight: ['sitIdle', 'walkLeft']
+};
+const holds: Partial<Record<string, number>> = {
+  wallDigLeft: 6,
+  land: 1,
+  swipe: 1.5,
+  idleWithBall: 3,
+  standLeft: 6,
+  standRight: 6
+};
+const weights = (states: readonly string[]): Transition[] => {
+  const counts = new Map<string, number>();
+  for (const state of states) counts.set(state, (counts.get(state) ?? 0) + 1);
+  return [...counts].map(([state, weight]) => ({ state, weight }));
+};
+
+/** Import the animal transition tables into the common graph once, when loading the catalog. */
+export function createAnimalBehavior(
+  name: string,
+  frames: Partial<Record<string, string>>,
+  pokemon = false
+): Behavior {
+  const key = name.toLowerCase().replace(/[-_ ]/g, '');
+  const transitions: Partial<Record<string, readonly string[]>> = pokemon
+    ? simpleTransitions
+    : (sequences[key] ?? simpleTransitions);
+  const states: Partial<Record<string, BehaviorState>> = {};
+  for (const [state, animation] of Object.entries(animationStates)) {
+    const walking = /^(?:walk|run)/.test(state);
+    if (!frames[animation] && !walking && !['chase', 'idleWithBall', 'sitIdle'].includes(state))
+      continue;
+    const motion =
+      state === 'chase'
+        ? 'chase'
+        : walking
+          ? 'walk'
+          : state === 'climbWallLeft'
+            ? 'climb'
+            : state === 'jumpDownLeft'
+              ? 'fall'
+              : 'still';
+    const duration = walking
+      ? speeds[key] === 0
+        ? state.startsWith('run')
+          ? 13
+          : 6
+        : Infinity
+      : (holds[state] ?? 5);
+    states[state] = {
+      sprite: frames[animation] ? animation : walking || motion === 'chase' ? 'walk' : 'idle',
+      leftSprite:
+        pokemon && (walking || motion === 'chase') && frames.walk_left ? 'walk_left' : undefined,
+      direction:
+        state === 'jumpDownLeft' ||
+        ['lie', 'standRight', 'wallNap'].includes(state) ||
+        state.endsWith('Right')
+          ? 1
+          : state.endsWith('Left') || ['idleWithBall', 'land', 'sitIdle'].includes(state)
+            ? -1
+            : undefined,
+      motion,
+      speed:
+        motion === 'climb'
+          ? key === 'squirrel'
+            ? 70
+            : 10
+          : motion === 'fall'
+            ? key === 'squirrel'
+              ? 150
+              : 50
+            : state.startsWith('run')
+              ? 1.6
+              : 1,
+      duration: [duration, duration],
+      next: weights(transitions[state] ?? transitions.sitIdle ?? simpleTransitions.sitIdle),
+      atWall: motion === 'climb',
+      elevated: /climb|wall|jump/i.test(state),
+      maxHeight: motion === 'climb' ? 100 : undefined,
+      interruptRate: pokemon && walking ? -Math.log(0.99) * 10 : undefined
+    };
+  }
+  for (const state of Object.values(states)) {
+    if (state) state.next = state.next.filter((choice) => states[choice.state]);
+  }
+  return {
+    initial: 'sitIdle',
+    initialHold: 5,
+    speed: (pokemon ? 3 : (speeds[key] ?? 3)) * 10,
+    speedVariation: [0.7, 1.3],
+    states,
+    chase: 'chase',
+    caught: 'idleWithBall',
+    cheer: ['swipe', 'sitIdle'],
+    reactions: {
+      working: ['runRight', 'runLeft'],
+      error: ['lie', 'sitIdle'],
+      permission: ['standRight', 'sitIdle'],
+      completed: ['swipe', 'sitIdle']
+    },
+    sizeSpeed: pokemon
+      ? [
+          { max: 20, multiplier: 0.5 },
+          { max: 32, multiplier: 0.75 },
+          { max: 63, multiplier: 1 },
+          { max: Infinity, multiplier: 1.25 }
+        ]
+      : undefined
+  };
+}
+
+export interface WeightedBehavior {
+  holdMax: number;
+  holdMin: number;
+  speed: number;
+  weights: Readonly<Record<string, number>>;
+}
+
+/** Weighted anime choices are edges in the same graph as animal sequences. */
+export function createWeightedBehavior(
+  source: WeightedBehavior,
+  frames: Partial<Record<string, string>>
+): Behavior {
+  const next = Object.entries(source.weights)
+    .filter(([state, weight]) => weight > 0 && frames[state])
+    .map(([state, weight]) => ({ state, weight }));
+  const states: Partial<Record<string, BehaviorState>> = {};
+  for (const state of Object.keys(frames)) {
+    states[state] = {
+      sprite: state,
+      motion: state === 'walk' || state === 'run' ? 'walk' : 'still',
+      speed: state === 'run' ? 1.8 : 1,
+      duration: [source.holdMin, source.holdMax],
+      next,
+      turnAtEdge: true,
+      reverseChance: 0.35
+    };
+  }
+  states.chase = {
+    sprite: frames.run ? 'run' : 'walk',
+    motion: 'chase',
+    speed: 1.8,
+    duration: [Infinity, Infinity],
+    next
+  };
+  states.idleWithBall = {
+    sprite: frames.happy ? 'happy' : 'idle',
+    motion: 'still',
+    speed: 0,
+    duration: [3, 3],
+    next
+  };
+  return {
+    initial: 'idle',
+    initialHold: 2,
+    speed: source.speed,
+    speedVariation: [1, 1],
+    states,
+    chase: 'chase',
+    caught: 'idleWithBall',
+    cheer: ['happy', 'idle'],
+    reactions: {
+      working: ['run', 'walk', 'idle'],
+      error: ['sleep', 'idle'],
+      permission: ['happy', 'idle'],
+      completed: ['happy', 'idle']
+    }
+  };
+}

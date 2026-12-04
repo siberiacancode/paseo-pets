@@ -9,7 +9,7 @@ export const schema = z.object({
   sceneHeight: z.enum(['compact', 'normal', 'tall']).default('normal'),
   petSize: z.enum(['nano', 'small', 'medium', 'large']).default('medium'),
   movementSpeed: z.enum(['slow', 'normal', 'fast']).default('normal'),
-  randomSpawnPool: z.enum(['all', 'animals', 'pokemon']).default('all'),
+  randomSpawnPool: z.enum(['all', 'animals', 'pokemon', 'anime']).default('all'),
   maxPets: z.number().int().min(1).max(50).default(20),
   shinyProbability: z
     .number()

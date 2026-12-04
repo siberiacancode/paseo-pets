@@ -1,0 +1,211 @@
+// Runtime metadata imported from the Anime Pets reference.
+export const animeCharacters = [
+  {
+    id: 'naruto',
+    name: 'Naruto',
+    frameWidth: 64,
+    frameHeight: 64,
+    footY: 60,
+    behavior: {
+      speed: 42,
+      weights: {
+        idle: 3,
+        walk: 5,
+        run: 2,
+        sleep: 1,
+        happy: 1
+      },
+      holdMin: 2,
+      holdMax: 6
+    },
+    frames: {
+      idle: 'anime/naruto/idle.gif',
+      walk: 'anime/naruto/walk.gif',
+      run: 'anime/naruto/run.gif',
+      sleep: 'anime/naruto/sleep.gif',
+      happy: 'anime/naruto/happy.gif'
+    }
+  },
+  {
+    id: 'gojo',
+    name: 'Gojo',
+    frameWidth: 64,
+    frameHeight: 64,
+    footY: 60,
+    behavior: {
+      speed: 30,
+      weights: {
+        idle: 3,
+        walk: 5,
+        run: 2,
+        sleep: 1,
+        happy: 1
+      },
+      holdMin: 2,
+      holdMax: 6
+    },
+    frames: {
+      idle: 'anime/gojo/idle.gif',
+      walk: 'anime/gojo/walk.gif',
+      run: 'anime/gojo/run.gif',
+      sleep: 'anime/gojo/sleep.gif',
+      happy: 'anime/gojo/happy.gif'
+    }
+  },
+  {
+    id: 'luffy',
+    name: 'Luffy',
+    frameWidth: 64,
+    frameHeight: 64,
+    footY: 60,
+    behavior: {
+      speed: 48,
+      weights: {
+        idle: 3,
+        walk: 5,
+        run: 2,
+        sleep: 1,
+        happy: 1
+      },
+      holdMin: 2,
+      holdMax: 6
+    },
+    frames: {
+      idle: 'anime/luffy/idle.gif',
+      walk: 'anime/luffy/walk.gif',
+      run: 'anime/luffy/run.gif',
+      sleep: 'anime/luffy/sleep.gif',
+      happy: 'anime/luffy/happy.gif'
+    }
+  },
+  {
+    id: 'chainsaw-man',
+    name: 'Chainsaw Man',
+    frameWidth: 64,
+    frameHeight: 64,
+    footY: 60,
+    behavior: {
+      speed: 46,
+      weights: {
+        idle: 3,
+        walk: 5,
+        run: 3,
+        sleep: 1,
+        happy: 1
+      },
+      holdMin: 2,
+      holdMax: 6
+    },
+    frames: {
+      idle: 'anime/chainsaw-man/idle.gif',
+      walk: 'anime/chainsaw-man/walk.gif',
+      run: 'anime/chainsaw-man/run.gif',
+      sleep: 'anime/chainsaw-man/sleep.gif',
+      happy: 'anime/chainsaw-man/happy.gif'
+    }
+  },
+  {
+    id: 'makima',
+    name: 'Makima',
+    frameWidth: 64,
+    frameHeight: 64,
+    footY: 60,
+    behavior: {
+      speed: 34,
+      weights: {
+        idle: 5,
+        walk: 5,
+        run: 1,
+        sleep: 1,
+        happy: 1
+      },
+      holdMin: 2,
+      holdMax: 6
+    },
+    frames: {
+      idle: 'anime/makima/idle.gif',
+      walk: 'anime/makima/walk.gif',
+      run: 'anime/makima/run.gif',
+      sleep: 'anime/makima/sleep.gif',
+      happy: 'anime/makima/happy.gif'
+    }
+  },
+  {
+    id: 'yuji-itadori',
+    name: 'Yuji Itadori',
+    frameWidth: 64,
+    frameHeight: 64,
+    footY: 60,
+    behavior: {
+      speed: 46,
+      weights: {
+        idle: 3,
+        walk: 5,
+        run: 3,
+        sleep: 1,
+        happy: 2
+      },
+      holdMin: 2,
+      holdMax: 6
+    },
+    frames: {
+      idle: 'anime/yuji-itadori/idle.gif',
+      walk: 'anime/yuji-itadori/walk.gif',
+      run: 'anime/yuji-itadori/run.gif',
+      sleep: 'anime/yuji-itadori/sleep.gif',
+      happy: 'anime/yuji-itadori/happy.gif'
+    }
+  },
+  {
+    id: 'seishiro-nagi',
+    name: 'Seishiro Nagi',
+    frameWidth: 64,
+    frameHeight: 64,
+    footY: 60,
+    behavior: {
+      speed: 38,
+      weights: {
+        idle: 5,
+        walk: 4,
+        run: 2,
+        sleep: 3,
+        happy: 1
+      },
+      holdMin: 2,
+      holdMax: 6
+    },
+    frames: {
+      idle: 'anime/seishiro-nagi/idle.gif',
+      walk: 'anime/seishiro-nagi/walk.gif',
+      run: 'anime/seishiro-nagi/run.gif',
+      sleep: 'anime/seishiro-nagi/sleep.gif',
+      happy: 'anime/seishiro-nagi/happy.gif'
+    }
+  },
+  {
+    id: 'denis',
+    name: '\u0414\u0435\u043D\u0438\u0441',
+    frameWidth: 64,
+    frameHeight: 64,
+    footY: 60,
+    behavior: {
+      speed: 42,
+      weights: {
+        idle: 3,
+        walk: 5,
+        run: 2,
+        sleep: 1,
+        happy: 1
+      },
+      holdMin: 2,
+      holdMax: 6
+    },
+    frames: {
+      idle: 'anime/denis/idle.gif',
+      walk: 'anime/denis/walk.gif',
+      run: 'anime/denis/run.gif',
+      sleep: 'anime/denis/sleep.gif',
+      happy: 'anime/denis/happy.gif'
+    }
+  }
+] as const;

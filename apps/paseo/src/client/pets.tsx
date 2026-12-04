@@ -1,14 +1,14 @@
 import type { PluginSidebarItemProps } from '@getpaseo/plugin/client';
-import type {Ball, Frame} from '@siberia-pets/core';
+import type { Ball, Frame } from '@siberia-pets/core';
 
 import { Icon, SidebarRow } from '@getpaseo/plugin/client/ui';
 import {
   advanceBall,
-  
   BALL_RADII,
+  cheer,
   crispSize as crispPixels,
   facing,
-  
+  footOffset,
   initialFrame,
   MOVEMENT_SPEEDS,
   PET_SIZES,
@@ -22,7 +22,7 @@ import {
 } from '@siberia-pets/core';
 import { useInterval } from '@siberiacancode/reactuse';
 import { memo, useEffect, useRef, useState } from 'react';
-import { Animated, PixelRatio, Text, View } from 'react-native';
+import { Animated, PixelRatio, Pressable, Text, View } from 'react-native';
 
 import { petsStore } from '../stores/pets.store';
 import { settingsStore } from '../stores/settings.store';
@@ -43,77 +43,84 @@ interface Visual {
   y: Animated.Value;
   notify?: (uri: string) => void;
 }
-const Creature = memo(({
-  visual,
-  size,
-  ground
-}: {
-  visual: Visual;
-  size: number;
-  ground: number;
-}) => {
-  const [uri, setUri] = useState(visual.uri);
-  useEffect(() => {
-    visual.notify = setUri;
-    setUri(visual.uri);
-    return () => {
-      visual.notify = undefined;
-    };
-  }, [visual]);
-  return (
-    <Animated.View
-      style={{
-        position: 'absolute',
-        left: 0,
-        bottom: ground,
-        width: size,
-        height: size,
-        transform: [{ translateX: visual.x }, { translateY: visual.y }]
-      }}
-      pointerEvents='none'
-    >
-      <Animated.Image
-        resizeMode='contain'
-        source={{ uri }}
-        style={[{ width: size, height: size, transform: [{ scaleX: visual.flip }] }, PIXELATED]}
-      />
-    </Animated.View>
-  );
-});
+const Creature = memo(
+  ({
+    visual,
+    size,
+    ground,
+    onGreet,
+    name
+  }: {
+    name: string;
+    onGreet: () => void;
+    visual: Visual;
+    size: number;
+    ground: number;
+  }) => {
+    const [uri, setUri] = useState(visual.uri);
+    useEffect(() => {
+      visual.notify = setUri;
+      setUri(visual.uri);
+      return () => {
+        visual.notify = undefined;
+      };
+    }, [visual]);
+    return (
+      <Animated.View
+        style={{
+          position: 'absolute',
+          left: 0,
+          bottom: ground,
+          width: size,
+          height: size,
+          transform: [{ translateX: visual.x }, { translateY: visual.y }]
+        }}
+      >
+        <Pressable
+          accessibilityLabel={`Greet ${name}`}
+          accessibilityRole='button'
+          onPress={onGreet}
+        >
+          <Animated.Image
+            resizeMode='contain'
+            source={{ uri }}
+            style={[{ width: size, height: size, transform: [{ scaleX: visual.flip }] }, PIXELATED]}
+          />
+        </Pressable>
+      </Animated.View>
+    );
+  }
+);
 /** Sprites are 32 px pixel art: scale them without smoothing, like VS Code Pokémon does. */
 const PIXELATED = { imageRendering: 'pixelated' } as unknown as object;
 /** Rounds a sprite size to whole screen pixels so pixel edges stay crisp (see crispSize in core). */
 const crispSize = (wanted: number, ratio = PixelRatio.get()) => crispPixels(wanted, ratio);
 /** A soft oval on the ground under a pet; it follows the pet sideways but stays down when it jumps. */
-const Shadow = memo(({
-  visual,
-  size,
-  ground
-}: {
-  visual: Visual;
-  size: number;
-  ground: number;
-}) => {
-  const w = Math.round(size * 0.55);
-  const h = Math.max(3, Math.round(size * 0.12));
-  return (
-    <Animated.View
-      style={{
-        position: 'absolute',
-        left: (size - w) / 2,
-        bottom: ground - h / 2,
-        width: w,
-        height: h,
-        borderRadius: h / 2,
-        backgroundColor: 'rgba(0,0,0,0.22)',
-        transform: [{ translateX: visual.x }]
-      }}
-      pointerEvents='none'
-    />
-  );
-});
+const Shadow = memo(
+  ({ visual, size, ground }: { visual: Visual; size: number; ground: number }) => {
+    const w = Math.round(size * 0.55);
+    const h = Math.max(3, Math.round(size * 0.12));
+    return (
+      <Animated.View
+        style={{
+          position: 'absolute',
+          left: (size - w) / 2,
+          bottom: ground - h / 2,
+          width: w,
+          height: h,
+          borderRadius: h / 2,
+          backgroundColor: 'rgba(0,0,0,0.22)',
+          transform: [{ translateX: visual.x }]
+        }}
+        pointerEvents='none'
+      />
+    );
+  }
+);
 
-export const Pets = (props: PluginSidebarItemProps & { openSettings: () => void; placement: 'footer' | 'header' }) => {
+export const Pets = (
+  props: PluginSidebarItemProps & { openSettings: () => void; placement: 'footer' | 'header' }
+) => {
   const footer = props.placement === 'footer';
   const { doc, update, ready } = useSurface(props.theme);
   const settings = settingsStore.use();
@@ -214,7 +221,11 @@ export const Pets = (props: PluginSidebarItemProps & { openSettings: () => void;
     ballX.setValue(b.x - radius);
     ballY.setValue(-b.y + radius);
   }, 1000 / 24);
+  const previousStep = useRef<number | null>(null);
   useInterval(() => {
+    const now = performance.now();
+    const seconds = previousStep.current == null ? 0.1 : (now - previousStep.current) / 1000;
+    previousStep.current = now;
     const changed = priorActivity.current !== activity;
     priorActivity.current = activity;
     for (const [id, old] of frames.current) {
@@ -228,7 +239,8 @@ export const Pets = (props: PluginSidebarItemProps & { openSettings: () => void;
         size,
         reduced ? REDUCED_SPEED : MOVEMENT_SPEEDS[settings.movementSpeed],
         drag.current ? null : ball.current,
-        reduced ? 'idle' : activity
+        reduced ? 'idle' : activity,
+        seconds
       );
       frames.current.set(id, next.frame);
       const v = visuals.current.get(id)!;
@@ -242,7 +254,7 @@ export const Pets = (props: PluginSidebarItemProps & { openSettings: () => void;
       }
       if (next.caught) hideBall();
     }
-  }, 100);
+  }, 1000 / 30);
   function random() {
     if (!ready || roster.length >= settings.maxPets) return;
     const pool = catalog.filter(
@@ -361,7 +373,7 @@ export const Pets = (props: PluginSidebarItemProps & { openSettings: () => void;
               const d = drag.current;
               if (!d) return;
               const x = d.x + e.nativeEvent.pageX - d.pageX;
-                const y = d.y + e.nativeEvent.pageY - d.pageY;
+              const y = d.y + e.nativeEvent.pageY - d.pageY;
               d.vx = x - d.lastX;
               d.vy = d.lastY - y;
               d.lastX = x;
@@ -389,7 +401,19 @@ export const Pets = (props: PluginSidebarItemProps & { openSettings: () => void;
           visible.map((id) => {
             const visual = visuals.current.get(id);
             return visual ? (
-              <Creature key={id} ground={ground - sink} size={size} visual={visual} />
+              <Creature
+                key={id}
+                ground={
+                  ground - sink - footOffset(byId.get(frames.current.get(id)!.species)!, size)
+                }
+                name={byId.get(frames.current.get(id)!.species)!.name}
+                size={size}
+                visual={visual}
+                onGreet={() => {
+                  const frame = frames.current.get(id)!;
+                  frames.current.set(id, cheer(frame, byId.get(frame.species)!));
+                }}
+              />
             ) : null;
           })}
         {layers?.floor && floorGeometry && (
@@ -468,4 +492,4 @@ export const Pets = (props: PluginSidebarItemProps & { openSettings: () => void;
       )}
     </View>
   );
-}
+};

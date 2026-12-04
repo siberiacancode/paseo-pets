@@ -3,7 +3,7 @@ export interface Settings {
   maxPets: number;
   movementSpeed: 'fast' | 'normal' | 'slow';
   petSize: 'large' | 'medium' | 'nano' | 'small';
-  randomSpawnPool: 'all' | 'animals' | 'pokemon';
+  randomSpawnPool: 'all' | 'animals' | 'anime' | 'pokemon';
   scene: string;
   sceneTheme: 'auto' | 'dark' | 'light';
   shinyProbability: number;

@@ -1,189 +1,166 @@
+import type { Activity, BehaviorState } from '../behavior';
 import type { Species } from '../catalog';
 import type { Ball } from './ball';
 
-import { sequences } from './sequences';
+export type { Activity } from '../behavior';
 
-export type Activity = 'completed' | 'error' | 'idle' | 'permission' | 'working';
 export interface Frame {
   direction: -1 | 1;
   id: string;
+  remaining: number;
   species: string;
+  /** Individual movement speed in scene pixels per second. */
   speed: number;
   state: string;
-  ticks: number;
   x: number;
   y: number;
 }
-const pokemon: Record<string, string[]> = {
-  sitIdle: ['walkLeft', 'walkRight'],
-  walkLeft: ['sitIdle', 'walkRight'],
-  walkRight: ['sitIdle', 'walkLeft']
+
+const duration = (state: BehaviorState, random: () => number) => {
+  const [min, max] = state.duration;
+  return min === max ? min : min + random() * (max - min);
 };
-const labels: Record<string, string> = {
-  sitIdle: 'idle',
-  walkLeft: 'walk',
-  walkRight: 'walk',
-  runLeft: 'walk_fast',
-  runRight: 'walk_fast',
-  lie: 'lie',
-  standLeft: 'stand',
-  standRight: 'stand',
-  climbWallLeft: 'wallclimb',
-  wallHangLeft: 'wallgrab',
-  wallDigLeft: 'walldig',
-  wallNap: 'wallnap',
-  jumpDownLeft: 'fall_from_grab',
-  land: 'land',
-  swipe: 'swipe',
-  idleWithBall: 'with_ball',
-  chase: 'run'
-};
-const speeds: Record<string, number> = {
-  bunny: 5,
-  cat: 3,
-  chicken: 3,
-  deno: 2,
-  dog: 3,
-  finley: 3,
-  fox: 4,
-  frog: 3,
-  crab: 2,
-  clippy: 2,
-  mod: 3,
-  totoro: 3,
-  snail: 1,
-  snake: 1,
-  squirrel: 5,
-  rubberduck: 4,
-  zappy: 5,
-  rocky: 0,
-  cockatiel: 3,
-  monkey: 3,
-  rat: 3,
-  turtle: 1,
-  horse: 3,
-  panda: 2,
-  morph: 3,
-  skeleton: 3,
-  raccoon: 3
-};
-const key = (s: Species) => s.name.toLowerCase().replace(/[-_ ]/g, '');
-export function initialFrame(
-  p: { id: string; species: string },
-  s: Species,
-  w: number,
-  size: number
+
+export function enterState(
+  frame: Frame,
+  species: Species,
+  state: string,
+  random = Math.random
 ): Frame {
+  const definition = species.behavior.states[state];
+  if (!definition) return frame;
+  const direction = definition.direction ?? frame.direction;
   return {
-    ...p,
-    x: Math.random() * Math.max(0, w - size),
-    y: 0,
-    direction: 1,
-    state: 'sitIdle',
-    ticks: 0,
-    speed: (s.pack === 'pokemon' ? 3 : (speeds[key(s)] ?? 3)) * (0.7 + Math.random() * 0.6)
+    ...frame,
+    state,
+    direction,
+    remaining: duration(definition, random),
+    y: definition.elevated ? frame.y : 0
   };
 }
-export const sprite = (f: Frame, s: Species) =>
-  (s.pack === 'pokemon' && f.direction === -1 && /^(walk|run|chase)/.test(f.state)
-    ? s.frames.walk_left
-    : undefined) ??
-  s.frames[labels[f.state]] ??
-  (/^(walk|run|chase)/.test(f.state) ? s.walk : s.idle);
-export const facing = (f: Frame, s: Species): -1 | 1 =>
-  s.pack === 'pokemon' &&
-  f.direction === -1 &&
-  s.frames.walk_left &&
-  /^(walk|run|chase)/.test(f.state)
+
+export function initialFrame(
+  pet: { id: string; species: string },
+  species: Species,
+  width: number,
+  size: number,
+  random = Math.random
+): Frame {
+  const behavior = species.behavior;
+  const [min, max] = behavior.speedVariation;
+  return {
+    ...pet,
+    x: random() * Math.max(0, Math.floor(width * 0.95) - size),
+    y: 0,
+    direction: 1,
+    state: behavior.initial,
+    remaining: behavior.initialHold,
+    speed: behavior.speed * (min + random() * (max - min))
+  };
+}
+
+export function sprite(frame: Frame, species: Species): string {
+  const state = species.behavior.states[frame.state];
+  const animation = frame.direction === -1 && state?.leftSprite ? state.leftSprite : state?.sprite;
+  return (animation && species.frames[animation]) || species.idle;
+}
+
+export function facing(frame: Frame, species: Species): -1 | 1 {
+  const state = species.behavior.states[frame.state];
+  return frame.direction === -1 && state?.leftSprite && species.frames[state.leftSprite]
     ? 1
-    : f.direction;
+    : frame.direction;
+}
+
+/** One elapsed-time state-graph interpreter for every pet pack. */
 export function step(
-  f: Frame,
-  s: Species,
-  w: number,
-  h: number,
+  frame: Frame,
+  species: Species,
+  width: number,
+  height: number,
   size: number,
   speed: number,
   ball: Ball | null,
-  activity: Activity
+  activity: Activity,
+  seconds = 0.1,
+  random = Math.random
 ): { frame: Frame; caught: boolean } {
-  let { x, y, direction, state, ticks } = f;
-  const max = Math.max(0, Math.floor(w * 0.95) - size);
-    const top = Math.max(0, h - size);
-  ticks++;
-  const velocity =
-    f.speed *
-    speed *
-    (s.pack === 'pokemon' ? (size <= 20 ? 0.5 : size <= 32 ? 0.75 : size >= 64 ? 1.25 : 1) : 1);
-  let complete = false;
-    let caught = false;
-  if (ball && y === 0 && velocity > 0 && state !== 'idleWithBall') {
-    if (state !== 'chase') {
-      state = 'chase';
-      ticks = 0;
-    }
-    direction = ball.x >= x + size / 2 ? 1 : -1;
-    x += direction * Math.min(velocity, Math.abs(ball.x - x - size / 2));
-    if (ball.y <= size && Math.abs(ball.x - x - size / 2) < Math.max(8, size / 3)) {
+  const dt = Math.min(0.1, Math.max(0, Number.isFinite(seconds) ? seconds : 0));
+  if (dt === 0) return { frame, caught: false };
+  const behavior = species.behavior;
+  let next = { ...frame, remaining: frame.remaining - dt };
+  let state = behavior.states[next.state];
+  if (!state) {
+    next = enterState(next, species, behavior.initial, random);
+    state = behavior.states[next.state]!;
+  }
+  const max = Math.max(0, Math.floor(width * 0.95) - size);
+  const top = Math.max(0, height - size);
+  const sizeScale = behavior.sizeSpeed?.find((entry) => size <= entry.max)?.multiplier ?? 1;
+  const velocity = next.speed * speed * sizeScale * dt;
+  let caught = false;
+  let complete = next.remaining <= 0;
+
+  if (ball && next.y === 0 && velocity > 0 && next.state !== behavior.caught) {
+    if (next.state !== behavior.chase) next = enterState(next, species, behavior.chase, random);
+    const chase = behavior.states[behavior.chase]!;
+    next.direction = ball.x >= next.x + size / 2 ? 1 : -1;
+    next.x +=
+      next.direction * Math.min(velocity * chase.speed, Math.abs(ball.x - next.x - size / 2));
+    complete = false;
+    if (ball.y <= size && Math.abs(ball.x - next.x - size / 2) < Math.max(8, size / 3)) {
+      next = enterState(next, species, behavior.caught, random);
       caught = true;
-      state = 'idleWithBall';
-      ticks = 0;
     }
-  } else if (state === 'chase') {
-    state = 'sitIdle';
-    ticks = 0;
-  } else if (/^(walk|run)/.test(state)) {
-    direction = state.endsWith('Left') ? -1 : 1;
-    x +=
-      direction *
-      velocity *
-      (state.startsWith('run') ? 1.6 : 1) *
-      (activity === 'working' ? 1.5 : 1);
-    complete =
-      velocity > 0
-        ? (direction < 0 ? x <= 0 : x >= max) || (s.pack === 'pokemon' && Math.random() < 0.01)
-        : ticks > (state.startsWith('run') ? 130 : 60);
-  } else if (state === 'climbWallLeft') {
-    x = 0;
-    direction = -1;
-    y += key(s) === 'squirrel' ? 7 : 1;
-    complete = y >= Math.min(100, top);
-  } else if (state === 'jumpDownLeft') {
-    direction = 1;
-    y -= key(s) === 'squirrel' ? 15 : 5;
-    complete = y <= 0;
+  } else if (state.motion === 'chase') {
+    next = enterState(next, species, behavior.initial, random);
+    complete = false;
+  } else if (state.motion === 'walk') {
+    next.direction = state.direction ?? next.direction;
+    next.x += next.direction * velocity * state.speed * (activity === 'working' ? 1.5 : 1);
+    const edge = next.direction < 0 ? next.x <= 0 : next.x >= max;
+    if (state.turnAtEdge && edge) next.direction = next.direction === 1 ? -1 : 1;
+    else if (edge && velocity > 0) complete = true;
+    if (state.interruptRate && random() < 1 - Math.exp(-state.interruptRate * dt)) complete = true;
+  } else if (state.motion === 'climb') {
+    next.x = 0;
+    next.direction = state.direction ?? next.direction;
+    next.y += state.speed * dt;
+    complete = next.y >= Math.min(state.maxHeight ?? top, top);
+  } else if (state.motion === 'fall') {
+    next.direction = state.direction ?? next.direction;
+    next.y -= state.speed * dt;
+    complete = next.y <= 0;
   } else {
-    if (state === 'wallNap' || state === 'lie' || state === 'standRight') direction = 1;
-    else if (
-      ['idleWithBall', 'land', 'sitIdle', 'standLeft', 'wallDigLeft', 'wallHangLeft'].includes(
-        state
-      )
-    )
-      direction = -1;
-    const holds: Record<string, number> = {
-      wallDigLeft: 60,
-      land: 10,
-      swipe: 15,
-      idleWithBall: 30,
-      standLeft: 60,
-      standRight: 60
-    };
-    complete = ticks > (holds[state] ?? 50);
+    next.direction = state.direction ?? next.direction;
   }
-  x = Math.max(0, Math.min(max, x));
-  y = Math.max(0, Math.min(top, y));
+
+  next.x = Math.max(0, Math.min(max, next.x));
+  next.y = Math.max(0, Math.min(top, next.y));
   if (complete) {
-    const seq = s.pack === 'pokemon' ? pokemon : (sequences[key(s)] ?? pokemon);
-    const choices = (seq[state] ?? seq.sitIdle ?? pokemon.sitIdle).filter(
-      (k) =>
-        k !== 'chase' &&
-        k !== 'chaseFriend' &&
-        (k !== 'climbWallLeft' || (x < 2 && top > 0)) &&
-        (!!s.frames[labels[k]] || /^(walk|run)/.test(k))
-    );
-    state = choices[Math.floor(Math.random() * choices.length)] ?? 'sitIdle';
-    ticks = 0;
-    if (!/climb|wall|jump/i.test(state)) y = 0;
+    const choices = state.next.filter((choice) => {
+      const target = behavior.states[choice.state];
+      return (
+        choice.weight > 0 &&
+        target &&
+        target.motion !== 'chase' &&
+        (!target.atWall || (next.x < 2 && top > 0))
+      );
+    });
+    let roll = random() * choices.reduce((sum, choice) => sum + choice.weight, 0);
+    const selected =
+      choices.find((choice) => (roll -= choice.weight) < 0)?.state ?? behavior.initial;
+    next = enterState(next, species, selected, random);
+    const chance = behavior.states[selected]?.reverseChance;
+    if (chance && random() < chance) next.direction = next.direction === 1 ? -1 : 1;
   }
-  return { frame: { ...f, x, y, direction, state, ticks }, caught };
+  return { frame: next, caught };
+}
+
+export function cheer(frame: Frame, species: Species): Frame {
+  if (frame.y > 0) return frame;
+  const state =
+    species.behavior.cheer.find((name) => species.behavior.states[name]) ??
+    species.behavior.initial;
+  return { ...enterState(frame, species, state), remaining: 3 };
 }

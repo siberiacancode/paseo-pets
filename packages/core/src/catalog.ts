@@ -1,21 +1,30 @@
+import type { Behavior } from './behavior';
+
+import { animeCharacters } from './anime-data';
+import { createAnimalBehavior, createWeightedBehavior } from './behavior-data';
 import { speciesRows } from './species-data';
 
+export const PACK_LABELS = { animals: 'Animals', pokemon: 'Pokémon', anime: 'Anime' } as const;
+
 export interface Species {
+  behavior: Behavior;
   dexId?: number;
   /** Sprite for each animation state, as a URL the host can show. */
-  frames: Record<string, string>;
+  frames: Partial<Record<string, string>>;
   generation: number;
+  /** Original canvas and foot position; absent for legacy GIF packs. */
+  geometry?: { width: number; height: number; footY: number };
   id: string;
   idle: string;
   name: string;
-  pack: 'animals' | 'pokemon';
+  pack: keyof typeof PACK_LABELS;
   variant: string;
   walk: string;
 }
 
 /** Path of a sprite inside packages/assets. */
 export function spritePath(
-  pack: Species['pack'],
+  pack: Exclude<Species['pack'], 'anime'>,
   name: string,
   variant: string,
   generation: number,
@@ -26,10 +35,12 @@ export function spritePath(
 }
 
 /** Every sprite path the catalog uses. */
-export const spritePaths: readonly string[] = speciesRows.flatMap(
-  ([pack, name, variant, generation, , states]) =>
+export const spritePaths: readonly string[] = [
+  ...speciesRows.flatMap(([pack, name, variant, generation, , states]) =>
     states.split(' ').map((state) => spritePath(pack, name, variant, generation, state))
-);
+  ),
+  ...animeCharacters.flatMap((character) => Object.values(character.frames))
+];
 
 /**
  * Builds the catalog with sprite URLs from `resolve`, which turns a path inside packages/assets
@@ -48,9 +59,38 @@ export function createCatalog(resolve: (path: string) => string) {
       generation,
       ...(dexId == null ? {} : { dexId }),
       frames,
+      behavior: createAnimalBehavior(name, frames, pack === 'pokemon'),
       idle: frames.idle,
       walk: frames.walk
     };
   });
+  for (const character of animeCharacters) {
+    const frames = Object.fromEntries(
+      Object.entries(character.frames).map(([state, path]) => [state, resolve(path)])
+    );
+    catalog.push({
+      id: `anime:${character.id}:default`,
+      name: character.name,
+      pack: 'anime',
+      variant: 'default',
+      generation: 0,
+      frames,
+      idle: frames.idle,
+      walk: frames.walk,
+      geometry: {
+        width: character.frameWidth,
+        height: character.frameHeight,
+        footY: character.footY
+      },
+      behavior: createWeightedBehavior(character.behavior, frames)
+    });
+  }
   return { catalog, byId: new Map(catalog.map((species) => [species.id, species])) };
+}
+
+/** Empty canvas below the feet, scaled to the displayed GIF height. */
+export function footOffset(species: Species, size: number): number {
+  return species.geometry
+    ? (size * (species.geometry.height - species.geometry.footY)) / species.geometry.height
+    : 0;
 }

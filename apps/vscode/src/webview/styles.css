@@ -60,7 +60,7 @@ img {
 .pet {
   position: absolute;
   left: 0;
-  pointer-events: none;
+  cursor: pointer;
 }
 .pet img {
   display: block;
@@ -93,4 +93,9 @@ img {
   font-size: 11px;
   color: var(--vscode-foreground);
   background: color-mix(in srgb, var(--vscode-sideBar-background, #181818) 80%, transparent);
+}
+
+.pet:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 2px;
 }

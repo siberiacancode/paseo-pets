@@ -28,7 +28,7 @@ interface HoverState {
 export const CatalogPopover = ({ theme: hostTheme, close, layout }: PluginPopoverProps) => {
   const { doc, update, ready } = useSurface(hostTheme);
   const theme = themeStore.use((s) => s.theme) ?? hostTheme;
-  const [pack, setPack] = useState<'animals' | 'pokemon'>('pokemon');
+  const [pack, setPack] = useState<'animals' | 'anime' | 'pokemon'>('pokemon');
   const [query, setQuery] = useState('');
   const [shiny, setShiny] = useState(false);
   const [pending, setPending] = useState(false);
@@ -88,7 +88,7 @@ export const CatalogPopover = ({ theme: hostTheme, close, layout }: PluginPopove
       </View>
 
       <View style={{ flexDirection: 'row', gap: 4 }}>
-        {(['pokemon', 'animals'] as const).map((value) => {
+        {(['pokemon', 'animals', 'anime'] as const).map((value) => {
           const selected = pack === value;
           return (
             <Pressable
@@ -118,7 +118,7 @@ export const CatalogPopover = ({ theme: hostTheme, close, layout }: PluginPopove
                   color: selected ? colors.foreground : colors.foregroundMuted
                 }}
               >
-                {value === 'animals' ? 'Animals' : 'Pokémon'}
+                {value === 'animals' ? 'Animals' : value === 'anime' ? 'Anime' : 'Pokémon'}
               </Text>
             </Pressable>
           );

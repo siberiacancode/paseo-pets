@@ -1,12 +1,12 @@
-import type {Ball, Frame} from '@siberia-pets/core';
+import type { Ball, Frame } from '@siberia-pets/core';
 
 import {
   advanceBall,
-  
   BALL_RADII,
+  cheer,
   crispSize,
   facing,
-  
+  footOffset,
   initialFrame,
   MOVEMENT_SPEEDS,
   PET_SIZES,
@@ -27,17 +27,18 @@ import { byId, scenes } from './assets';
 type Geometry = ReturnType<typeof sceneLayout>;
 
 /** One image across the scene; with `clipTop`, only the part below that row (a panorama's own floor). */
-const Layer = memo(({
-  src,
-  geometry,
-  mirror,
-  clipTop = 0
-}: {
-  src: string;
-  geometry: Geometry;
-  mirror: boolean;
-  clipTop?: number;
-}) => (
+const Layer = memo(
+  ({
+    src,
+    geometry,
+    mirror,
+    clipTop = 0
+  }: {
+    src: string;
+    geometry: Geometry;
+    mirror: boolean;
+    clipTop?: number;
+  }) => (
     <div className='layer' style={{ top: clipTop }}>
       {geometry.drawTiles.map((tile, i) => (
         <img
@@ -56,7 +57,8 @@ const Layer = memo(({
         />
       ))}
     </div>
-  ));
+  )
+);
 
 interface Props {
   mode: 'dark' | 'light';
@@ -156,7 +158,7 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
   // Ball physics at 24 fps.
   useEffect(() => {
     const timer = setInterval(() => {
-      if (!ball.current || drag.current) return;
+      if (document.hidden || !ball.current || drag.current) return;
       const { width: w, height: h, ground: g, radius: r } = live.current;
       const b = advanceBall(ball.current, w, h - g, r);
       showBall(b.age > 24 * 20 ? null : b);
@@ -164,9 +166,14 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
     return () => clearInterval(timer);
   }, []);
 
-  // Pets step 10 times a second; positions and sprites are written to the DOM directly.
+  // Pets step using elapsed time; positions and sprites are written to the DOM directly.
   useEffect(() => {
+    let previous = performance.now();
     const timer = setInterval(() => {
+      const now = performance.now();
+      const seconds = (now - previous) / 1000;
+      previous = now;
+      if (document.hidden) return;
       const { width: w, height: h, ground: g, size: sz, settings: s, reduced: calm } = live.current;
       const speed = calm ? REDUCED_SPEED : MOVEMENT_SPEEDS[s.movementSpeed];
       for (const [id, f] of frames.current) {
@@ -180,14 +187,15 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
           sz,
           speed,
           drag.current ? null : ball.current,
-          'idle'
+          'idle',
+          seconds
         );
         frames.current.set(id, next.frame);
         const n = nodes.current.get(id);
         if (n) paint(n, next.frame, species);
         if (next.caught) showBall(null);
       }
-    }, 100);
+    }, 1000 / 30);
     return () => clearInterval(timer);
   }, []);
 
@@ -215,6 +223,15 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
   const local = (e: React.PointerEvent) => {
     const rect = box.current!.getBoundingClientRect();
     return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  };
+  const greet = (id: string) => {
+    const frame = frames.current.get(id);
+    const species = frame && byId.get(frame.species);
+    if (!frame || !species) return;
+    const next = cheer(frame, species);
+    frames.current.set(id, next);
+    const node = nodes.current.get(id);
+    if (node) paint(node, next, species);
   };
   const shadowW = Math.round(size * 0.55);
   const shadowH = Math.max(3, Math.round(size * 0.12));
@@ -275,15 +292,30 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
         <div
           key={p.id}
           ref={bind(p.id, 'root')}
+          aria-label={`Greet ${byId.get(p.species)!.name}`}
           className='pet'
+          role='button'
           style={{ bottom: ground - sink, width: size, height: size }}
+          tabIndex={0}
+          onClick={() => greet(p.id)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              greet(p.id);
+            }
+          }}
         >
           <img
             ref={bind(p.id, 'img')}
+            style={{
+              width: size,
+              height: size,
+              position: 'relative',
+              top: footOffset(byId.get(p.species)!, size)
+            }}
             alt={byId.get(p.species)!.name.replace(/_/g, ' ')}
             className='pixelated'
             draggable={false}
-            style={{ width: size, height: size }}
           />
         </div>
       ))}
@@ -319,4 +351,4 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
       />
     </div>
   );
-}
+};

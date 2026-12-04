@@ -17,8 +17,7 @@
     "lint:check": "eslint apps packages",
     "lint-inspector": "pnpm dlx @eslint/config-inspector@latest",
     "format": "oxfmt .",
-    "pretty": "pnpm lint && pnpm format",
-    "anime-vscode:build": "pnpm --filter anime-pets build"
+    "pretty": "pnpm lint && pnpm format"
   },
   "devDependencies": {
     "@siberiacancode/eslint": "^2.19.1",

@@ -207,12 +207,14 @@
           "enum": [
             "all",
             "animals",
-            "pokemon"
+            "pokemon",
+            "anime"
           ],
           "enumItemLabels": [
             "All",
             "Animals",
-            "Pokémon"
+            "Pok\u00e9mon",
+            "Anime"
           ],
           "default": "all",
           "description": "Which pets the Random pet button picks from.",
@@ -245,7 +247,7 @@
             "Always"
           ],
           "default": 0.0001220703125,
-          "description": "Chance that a random Pokémon is shiny.",
+          "description": "Chance that a random Pok\u00e9mon is shiny.",
           "order": 7
         }
       }
@@ -255,7 +257,8 @@
     "typecheck": "tsc --noEmit -p .",
     "test": "node scripts/test-app.cjs",
     "build": "node scripts/build.mjs && node scripts/check-build.mjs",
-    "package": "vsce package --no-dependencies --out dist-vsix/vscode-pixel-pets.vsix"
+    "package": "vsce package --no-dependencies --out dist-vsix/vscode-pixel-pets.vsix",
+    "test:extension": "pnpm build && node scripts/smoke.mjs"
   },
   "dependencies": {
     "@siberia-pets/core": "workspace:*",

@@ -1,34 +1,30 @@
+import type { Activity } from '../behavior';
 import type { Species } from '../catalog';
-import type { Activity, Frame } from './step';
+import type { Frame } from './step';
 
-/**
- * When agent activity changes, a pet on the ground reacts at once: it runs while agents work,
- * lies down on an error, stands up for a permission request and swipes when work completes.
- */
+import { enterState } from './step';
+
 export function reactToActivity(
   frame: Frame,
   species: Species,
   activity: Activity,
   reduced: boolean
 ): Frame {
-  if (activity === 'idle' || frame.y !== 0 || frame.state === 'chase') return frame;
+  if (activity === 'idle' || frame.y !== 0 || frame.state === species.behavior.chase) return frame;
+  const behavior = species.behavior;
+  const choices =
+    activity === 'working' && reduced
+      ? [behavior.initial]
+      : (behavior.reactions[activity] ?? [behavior.initial]);
   const state =
-    activity === 'working'
-      ? reduced
-        ? 'sitIdle'
-        : frame.direction === 1
-          ? 'runRight'
-          : 'runLeft'
-      : activity === 'error'
-        ? species.frames.lie
-          ? 'lie'
-          : 'sitIdle'
-        : activity === 'permission'
-          ? species.frames.stand
-            ? 'standRight'
-            : 'sitIdle'
-          : species.frames.swipe
-            ? 'swipe'
-            : 'sitIdle';
-  return { ...frame, state, ticks: 0 };
+    choices.find((name) => {
+      const definition = behavior.states[name];
+      return (
+        definition &&
+        (definition.direction == null ||
+          definition.direction === frame.direction ||
+          activity !== 'working')
+      );
+    }) ?? behavior.initial;
+  return { ...enterState(frame, species, state), remaining: 3 };
 }
