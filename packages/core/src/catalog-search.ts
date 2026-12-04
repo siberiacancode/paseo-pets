@@ -13,7 +13,7 @@ export function searchCatalog(
         p.pack === pack &&
         (pack !== 'pokemon' || p.variant === (shiny ? 'shiny' : 'default')) &&
         (!q ||
-          `${p.name.replace(/_/g, ' ')} ${p.variant}`.toLowerCase().includes(q) ||
+          `${p.name} ${p.variant}`.toLowerCase().includes(q) ||
           (p.dexId != null &&
             /^\d+$/.test(q) &&
             (String(p.dexId).padStart(3, '0').startsWith(q) || p.dexId === Number(q))))

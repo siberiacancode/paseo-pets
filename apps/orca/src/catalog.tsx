@@ -6,8 +6,6 @@ import { useMemo, useState } from 'react';
 
 import { catalog } from './assets';
 
-const label = (s: Species) => s.name.replace(/_/g, ' ');
-
 /** Searchable list of every pet; pressing a row adds that pet to the scene. */
 export const Catalog = ({ onAdd, full }: { onAdd: (species: string) => void; full: boolean }) => {
   const [pack, setPack] = useState<Species['pack']>('pokemon');
@@ -67,7 +65,7 @@ export const Catalog = ({ onAdd, full }: { onAdd: (species: string) => void; ful
         {items.map((item) => (
           <li key={item.id}>
             <button
-              aria-label={`Add ${label(item)}`}
+              aria-label={`Add ${item.name}`}
               className='item'
               disabled={full}
               type='button'
@@ -77,7 +75,7 @@ export const Catalog = ({ onAdd, full }: { onAdd: (species: string) => void; ful
               {item.dexId != null && (
                 <span className='dex'>#{String(item.dexId).padStart(3, '0')}</span>
               )}
-              <span className='name'>{label(item)}</span>
+              <span className='name'>{item.name}</span>
               {item.pack === 'animals' && <span className='variant'>{item.variant}</span>}
             </button>
           </li>

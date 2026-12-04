@@ -184,7 +184,7 @@ export const CatalogPopover = ({ theme: hostTheme, close, layout }: PluginPopove
           }
           renderItem={({ item }) => (
             <MenuRow
-              accessibilityLabel={`Add ${item.name.replace(/_/g, ' ')}`}
+              accessibilityLabel={`Add ${item.name}`}
               colors={colors}
               disabled={!ready || pending || full}
               height={ROW}
@@ -212,7 +212,7 @@ export const CatalogPopover = ({ theme: hostTheme, close, layout }: PluginPopove
                   numberOfLines={1}
                   style={{ fontSize: 13, color: colors.foreground, textTransform: 'capitalize' }}
                 >
-                  {item.name.replace(/_/g, ' ')}
+                  {item.name}
                 </Text>
                 {item.pack === 'animals' && (
                   <Text numberOfLines={1} style={{ fontSize: 11, color: colors.foregroundMuted }}>

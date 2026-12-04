@@ -13,7 +13,6 @@ const EXTENSION_ID = 'siberiacancode.vscode-pixel-pets';
 
 let counter = 0;
 const newPet = (species: string): Pet => ({ id: `${Date.now()}-${counter++}`, species });
-const label = (s: Species) => s.name.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
 function readSettings(): Settings {
   const c = vscode.workspace.getConfiguration(SECTION);
@@ -118,7 +117,7 @@ export function activate(context: vscode.ExtensionContext) {
         .sort((a, b) => a.name.localeCompare(b.name) || a.variant.localeCompare(b.variant));
       const row = (s: Species) => ({
         id: s.id,
-        label: label(s),
+        label: s.name,
         description: s.dexId != null ? `#${String(s.dexId).padStart(3, '0')}` : s.variant,
         iconPath: vscode.Uri.parse(s.idle)
       });

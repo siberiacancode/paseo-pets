@@ -206,7 +206,7 @@ for (const shiny of [false, true]) {
   assert(list.length > 500);
   assert.equal(list[0].dexId, 1);
   for (let i = 1; i < list.length; i++) assert(list[i - 1].dexId <= list[i].dexId);
-  assert(searchCatalog(catalog, 'pokemon', '#025', shiny).some((p) => p.name === 'pikachu'));
+  assert(searchCatalog(catalog, 'pokemon', '#025', shiny).some((p) => p.name === 'Pikachu'));
   assert(searchCatalog(catalog, 'pokemon', 'pikachu', shiny).every((p) => p.dexId === 25));
 }
 assert(searchCatalog(catalog, 'animals', 'dog', false).every((p) => p.pack === 'animals'));
@@ -389,7 +389,7 @@ for (const roll of [0, 0.5, 0.99])
     'climbWallLeft'
   );
 assert.equal(facing({ ...seed, state: 'walkLeft', direction: -1 }, pokemon), 1);
-console.log('All 1260 behavior graphs and special animal abilities passed.');
+console.log(`All ${catalog.length} behavior graphs and special animal abilities passed.`);
 
 // Should greet without randomly reversing and retain directional sprites while chasing.
 assert.equal(core.cheer({ ...animeSeed, direction: -1 }, naruto).direction, -1);

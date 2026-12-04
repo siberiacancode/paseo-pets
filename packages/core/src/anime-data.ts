@@ -183,8 +183,8 @@ export const animeCharacters = [
     }
   },
   {
-    id: 'denis',
-    name: '\u0414\u0435\u043D\u0438\u0441',
+    id: 'izede',
+    name: 'izede',
     frameWidth: 64,
     frameHeight: 64,
     footY: 60,
@@ -201,11 +201,63 @@ export const animeCharacters = [
       holdMax: 6
     },
     frames: {
-      idle: 'anime/denis/idle.gif',
-      walk: 'anime/denis/walk.gif',
-      run: 'anime/denis/run.gif',
-      sleep: 'anime/denis/sleep.gif',
-      happy: 'anime/denis/happy.gif'
+      idle: 'anime/izede/idle.gif',
+      walk: 'anime/izede/walk.gif',
+      run: 'anime/izede/run.gif',
+      sleep: 'anime/izede/sleep.gif',
+      happy: 'anime/izede/happy.gif'
+    }
+  },
+  {
+    id: 'siberiacancode',
+    name: 'siberiacancode',
+    frameWidth: 64,
+    frameHeight: 64,
+    footY: 60,
+    behavior: {
+      speed: 42,
+      weights: {
+        idle: 3,
+        walk: 5,
+        run: 2,
+        sleep: 1,
+        happy: 1
+      },
+      holdMin: 2,
+      holdMax: 6
+    },
+    frames: {
+      idle: 'anime/siberiacancode/idle.gif',
+      walk: 'anime/siberiacancode/walk.gif',
+      run: 'anime/siberiacancode/run.gif',
+      sleep: 'anime/siberiacancode/sleep.gif',
+      happy: 'anime/siberiacancode/happy.gif'
+    }
+  },
+  {
+    id: 'vlad',
+    name: 'vlad',
+    frameWidth: 64,
+    frameHeight: 64,
+    footY: 60,
+    behavior: {
+      speed: 42,
+      weights: {
+        idle: 3,
+        walk: 5,
+        run: 2,
+        sleep: 1,
+        happy: 1
+      },
+      holdMin: 2,
+      holdMax: 6
+    },
+    frames: {
+      idle: 'anime/vlad/idle.gif',
+      walk: 'anime/vlad/walk.gif',
+      run: 'anime/vlad/run.gif',
+      sleep: 'anime/vlad/sleep.gif',
+      happy: 'anime/vlad/happy.gif'
     }
   }
 ] as const;

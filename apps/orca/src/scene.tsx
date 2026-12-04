@@ -313,7 +313,7 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
               position: 'relative',
               top: footOffset(byId.get(p.species)!, size)
             }}
-            alt={byId.get(p.species)!.name.replace(/_/g, ' ')}
+            alt={byId.get(p.species)!.name}
             className='pixelated'
             draggable={false}
           />

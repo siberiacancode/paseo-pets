@@ -16,6 +16,7 @@ export interface Species {
   geometry?: { width: number; height: number; footY: number };
   id: string;
   idle: string;
+  /** Ready-to-display name; interfaces must preserve its spelling and case. */
   name: string;
   pack: keyof typeof PACK_LABELS;
   variant: string;
@@ -53,7 +54,7 @@ export function createCatalog(resolve: (path: string) => string) {
       frames[state] = resolve(spritePath(pack, name, variant, generation, state));
     return {
       id: `${pack}:${name}:${variant}`,
-      name,
+      name: name.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase()),
       pack,
       variant,
       generation,

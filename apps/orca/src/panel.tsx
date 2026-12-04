@@ -106,12 +106,12 @@ export const Panel = () => {
               return (
                 <li key={p.id} className='item static'>
                   <img alt='' className='pixelated sprite' src={species.idle} />
-                  <span className='name'>{species.name.replace(/_/g, ' ')}</span>
+                  <span className='name'>{species.name}</span>
                   <span className='variant'>
                     {species.variant === 'default' ? '' : species.variant}
                   </span>
                   <button
-                    aria-label={`Remove ${species.name.replace(/_/g, ' ')}`}
+                    aria-label={`Remove ${species.name}`}
                     className='icon-button small'
                     title='Remove'
                     type='button'
