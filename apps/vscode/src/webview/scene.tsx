@@ -3,6 +3,7 @@ import type { Ball, Frame, Species } from '@siberia-pets/core';
 import {
   advanceBall,
   BALL_RADII,
+  bodyPose,
   cheer,
   crispSize,
   facing,
@@ -71,6 +72,8 @@ interface Props {
 }
 
 interface Nodes {
+  bodyState: string;
+  bodyTime: number;
   img: HTMLImageElement | null;
   root: HTMLDivElement | null;
   shadow: HTMLDivElement | null;
@@ -203,14 +206,22 @@ export const Scene = ({ settings, assets, available, throws, pets, mode, reduced
         );
         frames.current.set(id, next.frame);
         const n = nodes.current.get(id);
-        if (n) paint(n, next.frame, species);
+        if (n) paint(n, next.frame, species, seconds);
         if (next.caught) showBall(null);
       }
     }, 1000 / 30);
     return () => clearInterval(timer);
   }, []);
 
-  const paint = (n: Nodes, f: Frame, species: Species) => {
+  const paint = (n: Nodes, f: Frame, species: Species, seconds = 0) => {
+    n.bodyTime = n.bodyState === f.state ? n.bodyTime + Math.min(0.1, Math.max(0, seconds)) : 0;
+    n.bodyState = f.state;
+    const pose = bodyPose(
+      species.behavior.states[f.state]?.bodyMotion ?? 'none',
+      n.bodyTime,
+      live.current.size,
+      live.current.reduced
+    );
     if (n.root) n.root.style.transform = `translate(${f.x}px, ${-f.y}px)`;
     if (n.shadow) {
       const shadow = shadowGeometry(live.current.size, f.y);
@@ -225,11 +236,19 @@ export const Scene = ({ settings, assets, available, throws, pets, mode, reduced
         n.uri = uri;
         n.img.src = uri;
       }
-      n.img.style.transform = `scaleX(${facing(f, species)})`;
+      n.img.style.transformOrigin = `50% ${species.geometry ? (species.geometry.footY / species.geometry.height) * 100 : 100}%`;
+      n.img.style.transform = `translateY(${pose.offsetY}px) scaleX(${facing(f, species)}) scaleY(${pose.scaleY})`;
     }
   };
   const bind = (id: string, part: 'img' | 'root' | 'shadow') => (el: HTMLElement | null) => {
-    const n = nodes.current.get(id) ?? { root: null, img: null, shadow: null, uri: '' };
+    const n = nodes.current.get(id) ?? {
+      root: null,
+      img: null,
+      shadow: null,
+      uri: '',
+      bodyState: '',
+      bodyTime: 0
+    };
     (n as unknown as Record<string, HTMLElement | null>)[part] = el;
     nodes.current.set(id, n);
     const f = frames.current.get(id);

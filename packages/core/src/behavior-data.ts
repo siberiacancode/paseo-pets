@@ -103,6 +103,16 @@ export function createAnimalBehavior(
         : Infinity
       : (holds[state] ?? 5);
     states[state] = {
+      bodyMotion:
+        motion === 'chase' || state.startsWith('run')
+          ? 'run'
+          : walking
+            ? 'walk'
+            : animation === 'idle'
+              ? 'breathe'
+              : animation === 'lie'
+                ? 'sleep'
+                : 'none',
       sprite: frames[animation] ? animation : walking || motion === 'chase' ? 'walk' : 'idle',
       leftSprite:
         pokemon && (walking || motion === 'chase') && frames.walk_left ? 'walk_left' : undefined,
@@ -182,6 +192,12 @@ export function createWeightedBehavior(
   const states: Partial<Record<string, BehaviorState>> = {};
   for (const state of Object.keys(frames)) {
     states[state] = {
+      bodyMotion:
+        state === 'idle'
+          ? 'breathe'
+          : state === 'walk' || state === 'run' || state === 'sleep'
+            ? state
+            : 'none',
       sprite: state,
       motion: state === 'walk' || state === 'run' ? 'walk' : 'still',
       speed: state === 'run' ? 1.8 : 1,
@@ -192,6 +208,7 @@ export function createWeightedBehavior(
     };
   }
   states.chase = {
+    bodyMotion: 'run',
     sprite: frames.run ? 'run' : 'walk',
     motion: 'chase',
     speed: 1.8,

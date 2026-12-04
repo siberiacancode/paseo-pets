@@ -1,3 +1,5 @@
+import type { BodyMotion } from './body-motion';
+
 export type Activity = 'completed' | 'error' | 'idle' | 'permission' | 'working';
 
 export interface Transition {
@@ -8,6 +10,7 @@ export interface Transition {
 /** All packs describe behavior with this same state graph. Speeds are pixels per second. */
 export interface BehaviorState {
   atWall?: boolean;
+  bodyMotion?: BodyMotion;
   direction?: -1 | 1;
   duration: readonly [number, number];
   elevated?: boolean;

@@ -5,6 +5,7 @@ import { Icon, SidebarRow } from '@getpaseo/plugin/client/ui';
 import {
   advanceBall,
   BALL_RADII,
+  bodyPose,
   cheer,
   crispSize as crispPixels,
   facing,
@@ -39,6 +40,10 @@ import { IconButton } from './ui';
 import { useSurface } from './use-surface';
 
 interface Visual {
+  bodyY: Animated.Value;
+  bodyScale: Animated.Value;
+  bodyState: string;
+  bodyTime: number;
   flip: Animated.Value;
   shadowOpacity: Animated.Value;
   shadowWidth: Animated.Value;
@@ -54,9 +59,11 @@ const Creature = memo(
     size,
     ground,
     onGreet,
-    name
+    name,
+    anchor
   }: {
     name: string;
+    anchor: number;
     onGreet: () => void;
     visual: Visual;
     size: number;
@@ -89,7 +96,19 @@ const Creature = memo(
           <Animated.Image
             resizeMode='contain'
             source={{ uri }}
-            style={[{ width: size, height: size, transform: [{ scaleX: visual.flip }] }, PIXELATED]}
+            style={[
+              {
+                width: size,
+                height: size,
+                transformOrigin: `50% ${anchor * 100}%`,
+                transform: [
+                  { translateY: visual.bodyY },
+                  { scaleX: visual.flip },
+                  { scaleY: visual.bodyScale }
+                ]
+              },
+              PIXELATED
+            ]}
           />
         </Pressable>
       </Animated.View>
@@ -185,6 +204,10 @@ export const Pets = (
           frames.current.set(p.id, f);
           const shadow = shadowGeometry(size, f.y);
           visuals.current.set(p.id, {
+            bodyY: new Animated.Value(0),
+            bodyScale: new Animated.Value(1),
+            bodyState: f.state,
+            bodyTime: 0,
             shadowX: new Animated.Value(Math.round(f.x) + shadow.left),
             shadowWidth: new Animated.Value(shadow.width),
             shadowOpacity: new Animated.Value(shadow.opacity),
@@ -262,6 +285,17 @@ export const Pets = (
       );
       frames.current.set(id, next.frame);
       const v = visuals.current.get(id)!;
+      v.bodyTime =
+        v.bodyState === next.frame.state ? v.bodyTime + Math.min(0.1, Math.max(0, seconds)) : 0;
+      v.bodyState = next.frame.state;
+      const pose = bodyPose(
+        species.behavior.states[next.frame.state]?.bodyMotion ?? 'none',
+        v.bodyTime,
+        size,
+        reduced
+      );
+      v.bodyY.setValue(pose.offsetY);
+      v.bodyScale.setValue(pose.scaleY);
       const shadow = shadowGeometry(size, next.frame.y);
       v.shadowX.setValue(Math.round(next.frame.x) + shadow.left);
       v.shadowWidth.setValue(shadow.width);
@@ -431,6 +465,10 @@ export const Pets = (
             return visual ? (
               <Creature
                 key={id}
+                anchor={(() => {
+                  const geometry = byId.get(frames.current.get(id)!.species)!.geometry;
+                  return geometry ? geometry.footY / geometry.height : 1;
+                })()}
                 ground={
                   ground - sink - footOffset(byId.get(frames.current.get(id)!.species)!, size)
                 }

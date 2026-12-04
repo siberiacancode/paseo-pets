@@ -394,3 +394,17 @@ console.log(`All ${catalog.length} behavior graphs and special animal abilities 
 // Should greet without randomly reversing and retain directional sprites while chasing.
 assert.equal(core.cheer({ ...animeSeed, direction: -1 }, naruto).direction, -1);
 assert.equal(sprite({ ...seed, state: pokemon.behavior.chase, direction: -1 }, pokemon), 'left');
+
+// Should reproduce running lift and squash, walking bounce, and slower resting breath.
+assert.equal(core.bodyPose('run', 0.1, 100).offsetY, -3);
+assert.equal(core.bodyPose('run', 0.1, 100).scaleY, 1.015);
+assert.equal(core.bodyPose('walk', 0.125, 100).offsetY, -1.5);
+assert.equal(core.bodyPose('breathe', 1.5, 100).scaleY, 0.985);
+assert.equal(core.bodyPose('sleep', 2, 100).scaleY, 0.985);
+assert.deepEqual(core.bodyPose('run', 0.11, 64), core.bodyPose('run', 0.51, 64));
+// Should disable every extra pose for reduced motion and leave climbing artwork still.
+for (const kind of ['breathe', 'none', 'run', 'sleep', 'walk'])
+  assert.deepEqual(core.bodyPose(kind, 0.1, 64, true), { offsetY: 0, scaleY: 1 });
+assert.equal(animal.behavior.states.climbWallLeft.bodyMotion, 'none');
+assert.equal(naruto.behavior.states.run.bodyMotion, 'run');
+assert.equal(naruto.behavior.states.happy.bodyMotion, 'none');
