@@ -1,0 +1,332 @@
+import type {Ball, Frame, Species} from '@siberia-pets/core';
+
+import {
+  advanceBall,
+  
+  BALL_RADII,
+  crispSize,
+  facing,
+  
+  initialFrame,
+  MOVEMENT_SPEEDS,
+  PET_SIZES,
+  REDUCED_SPEED,
+  SCENE_HEIGHTS,
+  sceneLayout,
+  
+  sprite,
+  step
+} from '@siberia-pets/core';
+import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
+
+import type { Pet, Settings } from '../protocol';
+import type { Assets } from './main';
+
+type Geometry = ReturnType<typeof sceneLayout>;
+const MAX_SCALE = 2;
+
+/** One image across the scene; with `clipTop`, only the part below that row (a panorama's own floor). */
+const Layer = memo(({
+  src,
+  geometry,
+  mirror,
+  clipTop = 0
+}: {
+  src: string;
+  geometry: Geometry;
+  mirror: boolean;
+  clipTop?: number;
+}) => (
+    <div className='layer' style={{ top: clipTop }}>
+      {geometry.drawTiles.map((tile, i) => (
+        <img
+          key={i}
+          style={{
+            left: tile.left,
+            top: -clipTop,
+            width: tile.width,
+            height: geometry.tileHeight,
+            transform: mirror && tile.odd ? 'scaleX(-1)' : undefined
+          }}
+          alt=''
+          className='pixelated'
+          draggable={false}
+          src={src}
+        />
+      ))}
+    </div>
+  ));
+
+interface Props {
+  assets: Assets;
+  available: number;
+  mode: 'dark' | 'light';
+  pets: Pet[];
+  reduced: boolean;
+  settings: Settings;
+  throws: number;
+}
+
+interface Nodes {
+  img: HTMLImageElement | null;
+  root: HTMLDivElement | null;
+  shadow: HTMLDivElement | null;
+  uri: string;
+}
+
+export const Scene = ({ settings, assets, available, throws, pets, mode, reduced }: Props) => {
+  const { byId, scenes } = assets;
+  const box = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(240);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const observer = new ResizeObserver(() => {
+      if (el.clientWidth > 0) setWidth(el.clientWidth);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // The scene fills the whole section, whatever its size. Pets and the ball grow with its height, up to
+  // twice their normal size, so a tall section doesn't make them huge.
+  const height = Math.max(available, 40);
+  const scale = Math.min(height / SCENE_HEIGHTS.normal, MAX_SCALE);
+  const size = crispSize(PET_SIZES[settings.petSize] * scale, window.devicePixelRatio || 1);
+  const radius = Math.max(2, Math.round(BALL_RADII[settings.petSize] * scale));
+  const scene = scenes.find((s) => s.id === settings.scene) ?? scenes[0];
+  const layers = scene[mode];
+  const geometry = layers ? sceneLayout(layers, width, height) : null;
+  const floorGeometry = layers?.floor ? sceneLayout(layers.floor, width, height) : null;
+  const ground = floorGeometry?.ground ?? geometry?.ground ?? 0;
+  // A floor strip is drawn over the pets' feet. Scenes without one cut their own floor from the
+  // panorama, and pets sink a little into it.
+  const ownFloor = Boolean(layers && !layers.floor);
+  const sink = ownFloor ? Math.max(2, Math.round(3 * scale)) : 0;
+
+  const frames = useRef(new Map<string, Frame>());
+  const nodes = useRef(new Map<string, Nodes>());
+  const ball = useRef<Ball | null>(null);
+  const ballNode = useRef<HTMLDivElement>(null);
+  const drag = useRef<{
+    x: number;
+    y: number;
+    lastX: number;
+    lastY: number;
+    vx: number;
+    vy: number;
+  } | null>(null);
+
+  // Values the timers read without restarting.
+  const live = useRef({ width, height, ground, size, radius, settings, reduced });
+  live.current = { width, height, ground, size, radius, settings, reduced };
+
+  const visible = pets.filter((p) => byId.has(p.species));
+  for (const p of visible) {
+    if (!frames.current.has(p.id))
+      frames.current.set(p.id, initialFrame(p, byId.get(p.species)!, width, size));
+  }
+  for (const id of frames.current.keys())
+    if (!visible.some((p) => p.id === id)) {
+      frames.current.delete(id);
+      nodes.current.delete(id);
+    }
+
+  const showBall = (b: Ball | null) => {
+    ball.current = b;
+    const el = ballNode.current;
+    if (!el) return;
+    el.style.display = b ? 'block' : 'none';
+    if (b)
+      el.style.transform = `translate(${b.x - live.current.radius}px, ${-b.y + live.current.radius}px)`;
+  };
+  const placeBall = (x: number, y: number, vx: number, vy: number) => {
+    const { width: w, height: h, ground: g, radius: r, settings: s } = live.current;
+    if (!s.throwBall) return;
+    showBall({
+      x: Math.max(r, Math.min(w - r, x)),
+      y: Math.max(r, Math.min(h - g - r, h - g - y)),
+      vx,
+      vy,
+      age: 0
+    });
+  };
+  const throwBall = (x: number, y: number) =>
+    placeBall(x, y, x < live.current.width / 2 ? 4 : -4, 5);
+
+  useEffect(() => {
+    if (!settings.throwBall) showBall(null);
+  }, [settings.throwBall]);
+
+  // The Throw ball command.
+  useEffect(() => {
+    if (throws > 0) throwBall(live.current.width / 2, live.current.height / 3);
+  }, [throws]);
+
+  // Ball physics at 24 fps.
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (!ball.current || drag.current) return;
+      const { width: w, height: h, ground: g, radius: r } = live.current;
+      const b = advanceBall(ball.current, w, h - g, r);
+      showBall(b.age > 24 * 20 ? null : b);
+    }, 1000 / 24);
+    return () => clearInterval(timer);
+  }, []);
+
+  // Pets step 10 times a second; positions and sprites are written to the DOM directly.
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const { width: w, height: h, ground: g, size: sz, settings: s, reduced: calm } = live.current;
+      const speed = calm ? REDUCED_SPEED : MOVEMENT_SPEEDS[s.movementSpeed];
+      for (const [id, f] of frames.current) {
+        const species = byId.get(f.species);
+        if (!species) continue;
+        const next = step(
+          f,
+          species,
+          w,
+          h - g,
+          sz,
+          speed,
+          drag.current ? null : ball.current,
+          'idle'
+        );
+        frames.current.set(id, next.frame);
+        const n = nodes.current.get(id);
+        if (n) paint(n, next.frame, species);
+        if (next.caught) showBall(null);
+      }
+    }, 100);
+    return () => clearInterval(timer);
+  }, []);
+
+  const paint = (n: Nodes, f: Frame, species: Species) => {
+    if (n.root) n.root.style.transform = `translate(${f.x}px, ${-f.y}px)`;
+    if (n.shadow) n.shadow.style.transform = `translateX(${f.x}px)`;
+    const uri = sprite(f, species);
+    if (n.img) {
+      if (uri !== n.uri) {
+        n.uri = uri;
+        n.img.src = uri;
+      }
+      n.img.style.transform = `scaleX(${facing(f, species)})`;
+    }
+  };
+  const bind = (id: string, part: 'img' | 'root' | 'shadow') => (el: HTMLElement | null) => {
+    const n = nodes.current.get(id) ?? { root: null, img: null, shadow: null, uri: '' };
+    (n as unknown as Record<string, HTMLElement | null>)[part] = el;
+    nodes.current.set(id, n);
+    const f = frames.current.get(id);
+    const species = f && byId.get(f.species);
+    if (el && f && species) paint(n, f, species);
+  };
+
+  const local = (e: React.PointerEvent) => {
+    const rect = box.current!.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  };
+  const shadowW = Math.round(size * 0.55);
+  const shadowH = Math.max(3, Math.round(size * 0.12));
+
+  return (
+    <div ref={box} className='scene' style={{ height }}>
+      {layers && geometry && (
+        <Layer geometry={geometry} mirror={layers.mirror} src={layers.background} />
+      )}
+      {settings.throwBall && (
+        <div
+          aria-label='Throw ball'
+          className='throw'
+          role='button'
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              throwBall(width / 2, height / 3);
+            }
+          }}
+          onPointerCancel={() => {
+            drag.current = null;
+            showBall(null);
+          }}
+          onPointerDown={(e) => {
+            e.currentTarget.setPointerCapture(e.pointerId);
+            const { x, y } = local(e);
+            drag.current = { x, y, lastX: x, lastY: y, vx: 0, vy: 0 };
+            placeBall(x, y, 0, 0);
+          }}
+          onPointerMove={(e) => {
+            const d = drag.current;
+            if (!d) return;
+            const { x, y } = local(e);
+            d.vx = x - d.lastX;
+            d.vy = d.lastY - y;
+            d.lastX = x;
+            d.lastY = y;
+            placeBall(x, y, 0, 0);
+          }}
+          onPointerUp={() => {
+            const d = drag.current;
+            if (!d) return;
+            drag.current = null;
+            if (Math.abs(d.vx) + Math.abs(d.vy) < 1) throwBall(d.lastX, d.lastY);
+            else
+              placeBall(
+                d.lastX,
+                d.lastY,
+                Math.max(-20, Math.min(20, d.vx)),
+                Math.max(-20, Math.min(20, d.vy))
+              );
+          }}
+        />
+      )}
+      {visible.map((p) => (
+        <div
+          key={p.id}
+          ref={bind(p.id, 'root')}
+          className='pet'
+          style={{ bottom: ground - sink, width: size, height: size }}
+        >
+          <img
+            ref={bind(p.id, 'img')}
+            alt={byId.get(p.species)!.name.replace(/_/g, ' ')}
+            className='pixelated'
+            draggable={false}
+            style={{ width: size, height: size }}
+          />
+        </div>
+      ))}
+      {layers?.floor && floorGeometry && (
+        <Layer mirror geometry={floorGeometry} src={layers.floor.uri} />
+      )}
+      {ownFloor && layers && geometry && (
+        <Layer
+          clipTop={Math.round(height - ground)}
+          geometry={geometry}
+          mirror={layers.mirror}
+          src={layers.background}
+        />
+      )}
+      {visible.map((p) => (
+        <div
+          key={p.id}
+          ref={bind(p.id, 'shadow')}
+          style={{
+            left: (size - shadowW) / 2,
+            bottom: ground - shadowH / 2,
+            width: shadowW,
+            height: shadowH,
+            borderRadius: shadowH / 2
+          }}
+          className='shadow'
+        />
+      ))}
+      <div
+        ref={ballNode}
+        className='ball'
+        style={{ bottom: ground, width: radius * 2, height: radius * 2, display: 'none' }}
+      />
+    </div>
+  );
+}

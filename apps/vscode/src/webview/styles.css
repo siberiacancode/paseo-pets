@@ -1,0 +1,96 @@
+/* The scene fills the whole section edge to edge, in VS Code's own colours (--vscode-*). */
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+body {
+  overflow: hidden;
+  background: transparent;
+  color: var(--vscode-foreground);
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size);
+}
+.pixelated {
+  image-rendering: pixelated;
+}
+/* VS Code's default webview styles cap images at 100%; scene tiles are wider than the view on purpose. */
+img {
+  user-select: none;
+  -webkit-user-drag: none;
+  max-width: none;
+  max-height: none;
+}
+
+.view {
+  position: relative;
+  height: 100%;
+}
+.scene {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  background: var(--vscode-sideBar-background, var(--vscode-editor-background));
+}
+.layer {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.layer img {
+  position: absolute;
+}
+.throw {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+.throw:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: -1px;
+}
+.pet {
+  position: absolute;
+  left: 0;
+  pointer-events: none;
+}
+.pet img {
+  display: block;
+}
+.shadow {
+  position: absolute;
+  background: rgb(0 0 0 / 0.22);
+  pointer-events: none;
+}
+.ball {
+  position: absolute;
+  left: 0;
+  border-radius: 50%;
+  background: var(--vscode-charts-green, #3fb950);
+  pointer-events: none;
+}
+.empty {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 10px;
+  margin: 0;
+  text-align: center;
+  pointer-events: none;
+}
+.empty span {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  color: var(--vscode-foreground);
+  background: color-mix(in srgb, var(--vscode-sideBar-background, #181818) 80%, transparent);
+}

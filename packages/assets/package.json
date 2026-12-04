@@ -1,0 +1,6 @@
+{
+  "name": "@siberia-pets/assets",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Sprites, scenes and the logo shared by the Siberia Pets plugins. Third-party licenses are in licenses/."
+}

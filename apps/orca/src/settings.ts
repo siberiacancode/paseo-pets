@@ -1,0 +1,93 @@
+import { useEffect, useState } from 'react';
+
+import manifest from '../orca-plugin.json';
+import { call } from './orca';
+
+/** Settings Orca shows under the plugin in Settings → Plugins; declared in orca-plugin.json. */
+export interface Settings {
+  maxPets: number;
+  movementSpeed: 'fast' | 'normal' | 'slow';
+  petSize: 'large' | 'medium' | 'nano' | 'small';
+  randomSpawnPool: 'all' | 'animals' | 'pokemon';
+  scene: string;
+  sceneHeight: 'compact' | 'normal' | 'tall';
+  sceneTheme: 'auto' | 'dark' | 'light';
+  shinyProbability: number;
+  throwBall: boolean;
+}
+
+interface Declared {
+  default?: unknown;
+  enum?: readonly unknown[];
+  key: string;
+  maximum?: number;
+  minimum?: number;
+  type: string;
+}
+const declared = manifest.contributes.settings as readonly Declared[];
+
+export const defaults = Object.fromEntries(
+  declared.map((s) => [s.key, s.default])
+) as unknown as Settings;
+
+/** Keeps only values the manifest allows, so a stale or hand-edited value falls back to its default. */
+export function normalize(values: Record<string, unknown> | null | undefined): Settings {
+  const out: Record<string, unknown> = { ...defaults };
+  for (const s of declared) {
+    const v = values?.[s.key];
+    if (v === undefined || v === null) continue;
+    if (
+      s.type === 'boolean'
+        ? typeof v !== 'boolean'
+        : s.type === 'string'
+          ? typeof v !== 'string'
+          : typeof v !== 'number'
+    )
+      continue;
+    if (s.enum && !s.enum.includes(v)) continue;
+    if (
+      typeof v === 'number' &&
+      ((s.minimum != null && v < s.minimum) || (s.maximum != null && v > s.maximum))
+    )
+      continue;
+    out[s.key] = v;
+  }
+  return out as unknown as Settings;
+}
+
+const POLL_MS = 3000;
+
+/**
+ * Orca has no event for setting changes, so the panel reads them when it opens, every couple of
+ * seconds while it is visible, and whenever it gets focus back.
+ */
+export function useSettings(): Settings {
+  const [settings, setSettings] = useState(defaults);
+  useEffect(() => {
+    let live = true;
+    let last = '';
+    const read = async () => {
+      if (document.visibilityState === 'hidden') return;
+      const result = await call<{ settings: Record<string, unknown> }>('settings.get');
+      if (!live || !result) return;
+      const next = normalize(result.settings);
+      const key = JSON.stringify(next);
+      if (key !== last) {
+        last = key;
+        setSettings(next);
+      }
+    };
+    void read();
+    const timer = setInterval(() => void read(), POLL_MS);
+    const wake = () => void read();
+    window.addEventListener('focus', wake);
+    document.addEventListener('visibilitychange', wake);
+    return () => {
+      live = false;
+      clearInterval(timer);
+      window.removeEventListener('focus', wake);
+      document.removeEventListener('visibilitychange', wake);
+    };
+  }, []);
+  return settings;
+}

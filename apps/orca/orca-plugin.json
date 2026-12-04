@@ -1,0 +1,174 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "execution": "sandboxed-ui",
+  "id": "siberia-pets",
+  "name": "Pets for Orca",
+  "version": "1.0.0",
+  "description": "Pixel pets that walk and play in a tiny world in your Orca sidebar.",
+  "author": {
+    "name": "siberiacancode",
+    "url": "https://github.com/siberiacancode"
+  },
+  "repository": "https://github.com/siberiacancode/siberia-pets",
+  "homepage": "https://github.com/siberiacancode/siberia-pets/tree/main/apps/orca",
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "cover": {
+    "path": "images/cover.webp",
+    "alt": "Pixel pets standing in ancient ruins at night"
+  },
+  "screenshots": [
+    {
+      "path": "images/01-sidebar.webp",
+      "alt": "The Pets panel in Orca's right sidebar: a cherry blossom scene with six pets and the list of pets in it",
+      "caption": "A tiny world in your sidebar"
+    },
+    {
+      "path": "images/02-catalog.webp",
+      "alt": "The panel with the pet list searched for dogs, showing five dog colours",
+      "caption": "Hundreds of pets with colour and shiny variants"
+    },
+    {
+      "path": "images/03-settings.webp",
+      "alt": "Orca's Settings page for Pets for Orca with scene, size, speed and ball options",
+      "caption": "Options in Orca's Settings"
+    },
+    {
+      "path": "images/04-scenes.webp",
+      "alt": "Twelve pixel-art scenes in day and night versions",
+      "caption": "13 scenes in light and dark"
+    }
+  ],
+  "engines": {
+    "orca": ">=1.4.274"
+  },
+  "pluginApi": 1,
+  "contributes": {
+    "panels": [
+      {
+        "id": "pets",
+        "title": "Pets",
+        "icon": {
+          "path": "M11.5 14.5c-2.5 0-5 2.2-5 4.3 0 1.4 1.1 2.2 2.6 2.2 1 0 1.6-.5 2.4-.5s1.4.5 2.4.5c1.5 0 2.6-.8 2.6-2.2 0-2.1-2.5-4.3-5-4.3z M6.5 10.5a2 2.5 0 1 0 0 .1z M10 5.5a2 2.5 0 1 0 0 .1z M15 5.5a2 2.5 0 1 0 0 .1z M18.5 10.5a2 2.5 0 1 0 0 .1z",
+          "viewBox": "0 0 24 24",
+          "mode": "stroke"
+        },
+        "entry": "panel.html"
+      }
+    ],
+    "settings": [
+      {
+        "key": "scene",
+        "title": "Scene",
+        "type": "string",
+        "enum": [
+          "none",
+          "ancient-ruins",
+          "autumn-forest",
+          "crystal-cave",
+          "cyberpunk-city",
+          "desert",
+          "golden-cavern",
+          "japanese-village",
+          "magic-forest",
+          "new-york-city",
+          "sakura-forest",
+          "space",
+          "tropical-beach",
+          "winter-forest"
+        ],
+        "enumLabels": [
+          "None",
+          "Ancient Ruins",
+          "Autumn Forest",
+          "Crystal Cave",
+          "Cyberpunk City",
+          "Desert",
+          "Golden Cavern",
+          "Japanese Village",
+          "Magic Forest",
+          "New York City",
+          "Sakura Forest",
+          "Space",
+          "Tropical Beach",
+          "Aurora Valley"
+        ],
+        "default": "sakura-forest"
+      },
+      {
+        "key": "sceneTheme",
+        "title": "Scene theme",
+        "description": "Day or night scene.",
+        "type": "string",
+        "enum": ["auto", "light", "dark"],
+        "enumLabels": ["Orca theme", "Light", "Dark"],
+        "default": "auto"
+      },
+      {
+        "key": "sceneHeight",
+        "title": "Scene height",
+        "type": "string",
+        "enum": ["compact", "normal", "tall"],
+        "enumLabels": ["Compact", "Normal", "Tall"],
+        "default": "tall"
+      },
+      {
+        "key": "petSize",
+        "title": "Pet size",
+        "type": "string",
+        "enum": ["nano", "small", "medium", "large"],
+        "enumLabels": ["Nano", "Small", "Medium", "Large"],
+        "default": "medium"
+      },
+      {
+        "key": "movementSpeed",
+        "title": "Movement speed",
+        "type": "string",
+        "enum": ["slow", "normal", "fast"],
+        "enumLabels": ["Slow", "Normal", "Fast"],
+        "default": "normal"
+      },
+      {
+        "key": "throwBall",
+        "title": "Play with ball",
+        "description": "Click the scene to throw a ball, or drag to fling it.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "randomSpawnPool",
+        "title": "Random pet pool",
+        "type": "string",
+        "enum": ["all", "animals", "pokemon"],
+        "enumLabels": ["All", "Animals", "Pokémon"],
+        "default": "all"
+      },
+      {
+        "key": "maxPets",
+        "title": "Maximum pets",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50,
+        "default": 20
+      },
+      {
+        "key": "shinyProbability",
+        "title": "Shiny chance",
+        "description": "Chance that a random Pokémon is shiny.",
+        "type": "number",
+        "enum": [0, 0.0001220703125, 0.000244140625, 0.001953125, 0.015625, 1],
+        "enumLabels": ["Never", "1 / 8192", "1 / 4096", "1 / 512", "1 / 64", "Always"],
+        "default": 0.0001220703125
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "storage:own"
+    },
+    {
+      "kind": "settings:own"
+    }
+  ]
+}

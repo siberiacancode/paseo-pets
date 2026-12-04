@@ -1,0 +1,276 @@
+{
+  "name": "vscode-pixel-pets",
+  "displayName": "Pixel Pets",
+  "publisher": "siberiacancode",
+  "version": "1.0.0",
+  "description": "Pixel pets that walk and play in a tiny world in your VS Code sidebar.",
+  "private": true,
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#120b10",
+    "theme": "dark"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/siberiacancode/siberia-pets",
+    "directory": "apps/vscode"
+  },
+  "homepage": "https://github.com/siberiacancode/siberia-pets/tree/main/apps/vscode",
+  "bugs": {
+    "url": "https://github.com/siberiacancode/siberia-pets/issues"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "pets",
+    "pixel art",
+    "virtual pet",
+    "sidebar",
+    "fun"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "views": {
+      "explorer": [
+        {
+          "type": "webview",
+          "id": "pixelPets.view",
+          "name": "Pets",
+          "icon": "media/paw.svg",
+          "contextualTitle": "Pixel Pets"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "pixelPets.add",
+        "title": "Add pet",
+        "category": "Pixel Pets",
+        "icon": "$(add)"
+      },
+      {
+        "command": "pixelPets.random",
+        "title": "Random pet",
+        "category": "Pixel Pets",
+        "icon": {
+          "light": "media/shuffle-light.svg",
+          "dark": "media/shuffle-dark.svg"
+        }
+      },
+      {
+        "command": "pixelPets.removeAll",
+        "title": "Remove all pets",
+        "category": "Pixel Pets",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "pixelPets.throwBall",
+        "title": "Throw ball",
+        "category": "Pixel Pets"
+      },
+      {
+        "command": "pixelPets.openSettings",
+        "title": "Settings",
+        "category": "Pixel Pets",
+        "icon": "$(gear)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "pixelPets.add",
+          "when": "view == pixelPets.view",
+          "group": "navigation@1"
+        },
+        {
+          "command": "pixelPets.random",
+          "when": "view == pixelPets.view",
+          "group": "navigation@2"
+        },
+        {
+          "command": "pixelPets.removeAll",
+          "when": "view == pixelPets.view",
+          "group": "navigation@3"
+        },
+        {
+          "command": "pixelPets.openSettings",
+          "when": "view == pixelPets.view",
+          "group": "navigation@4"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Pixel Pets",
+      "properties": {
+        "pixelPets.scene": {
+          "type": "string",
+          "enum": [
+            "none",
+            "ancient-ruins",
+            "autumn-forest",
+            "crystal-cave",
+            "cyberpunk-city",
+            "desert",
+            "golden-cavern",
+            "japanese-village",
+            "magic-forest",
+            "new-york-city",
+            "sakura-forest",
+            "space",
+            "tropical-beach",
+            "winter-forest"
+          ],
+          "enumItemLabels": [
+            "None",
+            "Ancient Ruins",
+            "Autumn Forest",
+            "Crystal Cave",
+            "Cyberpunk City",
+            "Desert",
+            "Golden Cavern",
+            "Japanese Village",
+            "Magic Forest",
+            "New York City",
+            "Sakura Forest",
+            "Space",
+            "Tropical Beach",
+            "Aurora Valley"
+          ],
+          "default": "sakura-forest",
+          "description": "Scene behind the pets.",
+          "order": 0
+        },
+        "pixelPets.sceneTheme": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "light",
+            "dark"
+          ],
+          "enumItemLabels": [
+            "VS Code theme",
+            "Light",
+            "Dark"
+          ],
+          "default": "auto",
+          "description": "Day or night version of the scene.",
+          "order": 1
+        },
+        "pixelPets.petSize": {
+          "type": "string",
+          "enum": [
+            "nano",
+            "small",
+            "medium",
+            "large"
+          ],
+          "enumItemLabels": [
+            "Nano",
+            "Small",
+            "Medium",
+            "Large"
+          ],
+          "default": "medium",
+          "description": "Size of the pets.",
+          "order": 2
+        },
+        "pixelPets.movementSpeed": {
+          "type": "string",
+          "enum": [
+            "slow",
+            "normal",
+            "fast"
+          ],
+          "enumItemLabels": [
+            "Slow",
+            "Normal",
+            "Fast"
+          ],
+          "default": "normal",
+          "description": "How fast pets move.",
+          "order": 3
+        },
+        "pixelPets.throwBall": {
+          "type": "boolean",
+          "default": true,
+          "description": "Click the scene to throw a ball, or drag to fling it.",
+          "order": 4
+        },
+        "pixelPets.randomSpawnPool": {
+          "type": "string",
+          "enum": [
+            "all",
+            "animals",
+            "pokemon"
+          ],
+          "enumItemLabels": [
+            "All",
+            "Animals",
+            "Pokémon"
+          ],
+          "default": "all",
+          "description": "Which pets the Random pet button picks from.",
+          "order": 5
+        },
+        "pixelPets.maxPets": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 20,
+          "description": "Most pets in the scene at once.",
+          "order": 6
+        },
+        "pixelPets.shinyProbability": {
+          "type": "number",
+          "enum": [
+            0,
+            0.0001220703125,
+            0.000244140625,
+            0.001953125,
+            0.015625,
+            1
+          ],
+          "enumItemLabels": [
+            "Never",
+            "1 / 8192",
+            "1 / 4096",
+            "1 / 512",
+            "1 / 64",
+            "Always"
+          ],
+          "default": 0.0001220703125,
+          "description": "Chance that a random Pokémon is shiny.",
+          "order": 7
+        }
+      }
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "node scripts/test-app.cjs",
+    "build": "node scripts/build.mjs && node scripts/check-build.mjs",
+    "package": "vsce package --no-dependencies --out dist-vsix/vscode-pixel-pets.vsix"
+  },
+  "dependencies": {
+    "@siberia-pets/core": "workspace:*",
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
+  },
+  "devDependencies": {
+    "@siberia-pets/assets": "workspace:*",
+    "@types/node": "^22.20.7",
+    "@types/react": "~19.2.18",
+    "@types/react-dom": "~19.2.7",
+    "@types/vscode": "^1.90.0",
+    "@vscode/codicons": "0.0.46-24",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.3"
+  }
+}

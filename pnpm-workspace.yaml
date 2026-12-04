@@ -1,4 +1,8 @@
+packages:
+  - apps/*
+  - packages/*
 publicHoistPattern:
+  - '@types/*'
   - eslint
   - oxfmt
   - lefthook

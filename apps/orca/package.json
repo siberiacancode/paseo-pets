@@ -1,0 +1,25 @@
+{
+  "name": "pets-for-orca",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pets for Orca: pixel pets in an Orca sidebar panel.",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "node scripts/test-app.cjs",
+    "build": "vite build && node scripts/check-build.mjs",
+    "release:check": "node scripts/check-release.mjs"
+  },
+  "dependencies": {
+    "@siberia-pets/core": "workspace:*",
+    "lucide-react": "^1.87.0",
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
+  },
+  "devDependencies": {
+    "@siberia-pets/assets": "workspace:*",
+    "@types/react": "~19.2.18",
+    "@types/react-dom": "~19.2.7",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8"
+  }
+}

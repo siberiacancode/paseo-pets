@@ -16,10 +16,15 @@ jobs:
           node-version: 22
       - run: pnpm install --no-frozen-lockfile
       - run: pnpm typecheck
-      - run: pnpm test:engine
-      - run: pnpm test:ui-model
-      - run: pnpm build
+      - run: pnpm test
+      - run: pnpm paseo:build
+      - run: pnpm orca:build
+      - run: pnpm vscode:build
       - uses: actions/upload-artifact@v4
         with:
           name: paseo-pets-dist
-          path: dist/
+          path: apps/paseo/dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pets-for-orca-dist
+          path: apps/orca/dist/

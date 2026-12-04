@@ -1,0 +1,63 @@
+name: Release Pixel Pets for VS Code
+on:
+  workflow_dispatch:
+    inputs:
+      asset_rights_confirmed:
+        description: Rights to publicly redistribute all assets confirmed
+        type: boolean
+        required: true
+        default: false
+      runtime_verified:
+        description: Tested current version in VS Code
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: release-vscode
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main' && inputs.asset_rights_confirmed && inputs.runtime_verified
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/vscode
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pnpm install --no-frozen-lockfile
+      - run: pnpm --dir ../.. typecheck
+      - run: pnpm --dir ../.. test
+      - run: pnpm build
+      - run: mkdir -p dist-vsix && pnpm package
+      - name: Publish to the Visual Studio Marketplace and Open VSX
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: |
+          set -euo pipefail
+          vsix=dist-vsix/vscode-pixel-pets.vsix
+          pnpm exec vsce publish --packagePath "$vsix" --pat "$VSCE_PAT"
+          pnpm dlx ovsx publish "$vsix" --pat "$OVSX_PAT"
+      - name: Tag the source and create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./package.json').version")
+          tag="vscode-v$version"
+          git fetch origin --tags
+          if git rev-parse --verify "refs/tags/$tag" >/dev/null 2>&1; then
+            echo "Release already exists: $tag"; exit 1
+          fi
+          git tag "$tag" "$GITHUB_SHA"
+          git push origin "refs/tags/$tag"
+          notes="$RUNNER_TEMP/notes.md"
+          awk -v head="## $version" '$0 == head { found = 1; next } /^## / && found { exit } found' CHANGELOG.md > "$notes"
+          [ -s "$notes" ] || echo "Pixel Pets $version." > "$notes"
+          gh release create "$tag" dist-vsix/vscode-pixel-pets.vsix --verify-tag --title "Pixel Pets for VS Code $version" --notes-file "$notes"

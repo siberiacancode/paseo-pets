@@ -1,62 +1,38 @@
 <div align="center">
-  <a href="https://paseo.sh/plugins">
-    <picture>
-      <img alt="Paseo Pets logo" src="assets/icon.png" height="128">
-    </picture>
-  </a>
-  <h1>Paseo Pets</h1>
+  <img alt="Siberia Pets logo" src="packages/assets/branding/icon.png" height="128">
+  <h1>Siberia Pets</h1>
 
-<a href="https://paseo.sh"><img alt="Paseo 0.17.6+" src="https://img.shields.io/badge/paseo-0.17.6%2B-ff9a4d.svg?style=for-the-badge&labelColor=000000"></a>
-<img alt="Version" src="https://img.shields.io/badge/version-0.5.3-ff9a4d.svg?style=for-the-badge&labelColor=000000">
-<a href="https://paseo.sh/plugins"><img alt="Paseo plugin" src="https://img.shields.io/badge/Paseo%20plugin-blueviolet.svg?style=for-the-badge&labelColor=000000"></a>
+<a href="https://github.com/siberiacancode/siberia-pets/blob/main/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-ff9a4d.svg?style=for-the-badge&labelColor=000000"></a>
 
 </div>
 
-Paseo Pets brings a **tiny animated world** to your Paseo sidebar. Pick from **hundreds of pets**, drop them into one of **13 pixel-art scenes** with light and dark versions, and let them walk, play with a ball and **react to your agents** while you work 🐾
+Pixel pets that walk and play in a tiny world inside Paseo, VS Code and Orca. Hundreds of pets, 13 pixel-art scenes in light and dark. In Paseo they also **react to your agents** 🐾
 
-![Paseo Pets in the sidebar](assets/screenshots/01-sidebar.png)
+![Siberia Pets](packages/assets/branding/banner.png)
 
-## Getting Started
+## Plugins
 
-```bash
-pnpm install
-pnpm build
-paseo plugin install /absolute/path/to/paseo-pets/dist
+| Plugin                     | App                                                                          |                                                                                                                                                                                                 |
+| -------------------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Paseo Pets](apps/paseo)   | [Paseo](https://paseo.sh) sidebar                                            | [Paseo plugin registry](https://paseo.sh/plugins)                                                                                                                                               |
+| [Pixel Pets](apps/vscode)  | [VS Code](https://code.visualstudio.com), Cursor, Windsurf: Explorer section | [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=siberiacancode.vscode-pixel-pets) · [Open VSX](https://open-vsx.org/extension/siberiacancode/vscode-pixel-pets) |
+| [Pets for Orca](apps/orca) | [Orca](https://orca.dev) right sidebar                                       | [Orca plugin directory](https://orca.dev/plugins/siberiacancode/siberia-pets)                                                                                                                   |
+
+## Repository
+
 ```
-
-Enable plugins in Paseo, then open **Settings → Plugins → Paseo Pets** to choose a scene and position. Add pets with the **+** button above the scene.
-
-Use a path on the daemon host: a Windows path for a Windows daemon, the Linux path for WSL. To try a build next to an installed one without sharing its data, add `--id paseo-pets-preview`.
-
-## Features
-
-- Searchable catalog with shiny and colour variants
-- 13 scenes, each in light and dark, following your Paseo theme
-- Top or bottom of the sidebar, with or without the title and buttons
-- Three scene heights: compact, normal and tall
-- Ball play, four creature sizes, three speeds
-- Optional reactions to agent activity: pets run while agents work and stop when they need you
-
-![Settings](assets/screenshots/02-settings.png)
-
-## Development
-
-```bash
-pnpm build          # build dist/ and check the bundle
-pnpm typecheck      # TypeScript
-pnpm lint           # ESLint with fixes
-pnpm test:engine    # movement, ball and state machine
-pnpm test:ui-model  # scene layout and catalog
-```
-
-Run `pnpm exec lefthook install` once to enable the Git hooks. Listing images are rendered from the plugin's own assets:
-
-```bash
-python3 tooling/listing-images.py . assets/screenshots
+apps/paseo        Paseo Pets
+apps/orca         Pets for Orca
+apps/vscode       Pixel Pets for VS Code
+packages/core     pet engine, catalog and scenes shared by the plugins
+packages/assets   sprites, scenes, logo and third-party licenses
+tooling           store screenshots (screenshots.py), scene import, Orca panel preview, banner
 ```
 
 ## Credits
 
-Pokémon sprites are © The Pokémon Company, Nintendo and Game Freak. Paseo Pets is a fan project and is not affiliated with or endorsed by them.
+Pokémon sprites are © The Pokémon Company, Nintendo and Game Freak. Siberia Pets is a fan project and is not affiliated with or endorsed by them.
 
-Animal sprites come from [VS Code Pets](https://github.com/tonybaloney/vscode-pets) (MIT) and Finley is © Microsoft (MIT). Their licenses are in [`licenses/`](licenses) and ship with the plugin.
+Animal sprites come from [VS Code Pets](https://github.com/tonybaloney/vscode-pets) (MIT) and Finley is © Microsoft (MIT). Their licenses are in [`packages/assets/licenses`](packages/assets/licenses) and ship with each plugin.
+
+The code is [MIT](LICENSE) licensed.

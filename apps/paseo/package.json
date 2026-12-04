@@ -1,0 +1,27 @@
+{
+  "name": "paseo-pets",
+  "version": "0.7.0",
+  "private": true,
+  "description": "Paseo Pets: pixel pets for the Paseo sidebar.",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "node scripts/test-app.cjs",
+    "build": "vite build && node scripts/check-build.mjs",
+    "release:check": "node scripts/check-release.mjs"
+  },
+  "dependencies": {
+    "@siberia-pets/core": "workspace:*",
+    "@siberiacancode/reactuse": "^1.0.22"
+  },
+  "devDependencies": {
+    "@getpaseo/plugin": "0.17.6",
+    "@siberia-pets/assets": "workspace:*",
+    "@tanstack/react-query": "^5.90.11",
+    "@types/react": "~19.2.0",
+    "react": "19.1.0",
+    "react-native": "0.81.5",
+    "typescript": "^5.9.3",
+    "vite": "^7.0.0",
+    "zod": "^4.4.3"
+  }
+}

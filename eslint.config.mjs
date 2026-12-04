@@ -3,5 +3,5 @@ import { eslint } from '@siberiacancode/eslint';
 export default eslint({
   typescript: 'engine',
   react: true,
-  ignores: ['client/vendor/**', 'client/backgrounds.ts']
+  ignores: ['**/dist/**', 'packages/core/src/species-data.ts', 'packages/core/src/scenes.ts']
 });
