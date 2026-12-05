@@ -313,7 +313,7 @@ assert.equal(core.footOffset(animal, 64), 0);
 const limited = {
   ...naruto,
   behavior: core.createWeightedBehavior(
-    { speed: 42, holdMin: 2, holdMax: 6, weights: { missing: 100, idle: 1 } },
+    { speed: 42, happyDuration: 0.68, weights: { missing: 100, idle: 1 } },
     naruto.frames
   )
 };
@@ -408,3 +408,91 @@ for (const kind of ['breathe', 'none', 'run', 'sleep', 'walk'])
 assert.equal(animal.behavior.states.climbWallLeft.bodyMotion, 'none');
 assert.equal(naruto.behavior.states.run.bodyMotion, 'run');
 assert.equal(naruto.behavior.states.happy.bodyMotion, 'none');
+
+// Read actual animation timing so changing artwork cannot silently break the one-cycle gesture.
+function animationSeconds(file) {
+  const bytes = fs.readFileSync(path.join(ASSETS, file));
+  let milliseconds = 0;
+  if (bytes.toString('ascii', 0, 3) === 'GIF') {
+    let cursor = 13 + (bytes[10] & 128 ? 3 * 2 ** ((bytes[10] & 7) + 1) : 0);
+    const skipBlocks = () => {
+      while (bytes[cursor] > 0) cursor += bytes[cursor] + 1;
+      cursor++;
+    };
+    while (cursor < bytes.length) {
+      const marker = bytes[cursor++];
+      if (marker === 0x3b) break;
+      if (marker === 0x21) {
+        const type = bytes[cursor++];
+        if (type === 0xf9) milliseconds += bytes.readUInt16LE(cursor + 2) * 10;
+        skipBlocks();
+      } else if (marker === 0x2c) {
+        const flags = bytes[cursor + 8];
+        cursor += 9 + (flags & 128 ? 3 * 2 ** ((flags & 7) + 1) : 0);
+        cursor++; // LZW minimum code size
+        skipBlocks();
+      } else assert.fail(`Invalid GIF block in ${file}`);
+    }
+  } else {
+    assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
+    for (let cursor = 12; cursor + 8 <= bytes.length;) {
+      const length = bytes.readUInt32LE(cursor + 4);
+      if (bytes.toString('ascii', cursor, cursor + 4) === 'ANMF')
+        milliseconds += bytes.readUIntLE(cursor + 20, 3);
+      cursor += 8 + length + (length % 2);
+    }
+  }
+  assert(milliseconds > 0, `Animation has no duration: ${file}`);
+  return milliseconds / 1000;
+}
+for (const species of anime) {
+  const happySeconds = animationSeconds(species.frames.happy);
+  const expected = { idle: 5, walk: 10, run: 4, sleep: 20, happy: happySeconds };
+  const start = initialFrame({ id: 'timing', species: species.id }, species, 1000, 64, () => 0.5);
+  assert.equal(start.remaining, 5);
+  for (const [state, seconds] of Object.entries(expected)) {
+    const definition = species.behavior.states[state];
+    assert.deepEqual(definition.duration, [seconds, seconds]);
+    assert(
+      !definition.next.some((choice) => choice.state === state),
+      `${species.id}: repeated ${state}`
+    );
+  }
+  const happy = core.cheer({ ...start, state: 'sleep', remaining: 19 }, species);
+  assert.equal(happy.state, 'happy');
+  assert.equal(happy.remaining, happySeconds);
+  const rest = step(
+    { ...happy, remaining: 0 },
+    species,
+    1000,
+    200,
+    64,
+    1,
+    null,
+    'idle',
+    0.1,
+    () => 0
+  ).frame;
+  assert.equal(rest.state, 'idle');
+  assert.equal(rest.remaining, 5);
+  assert.equal(reactToActivity(start, species, 'error', false).remaining, 20);
+  assert.equal(reactToActivity(start, species, 'completed', false).remaining, happySeconds);
+  const caught = step(
+    { ...start, x: 100, state: 'sleep', remaining: 19 },
+    species,
+    1000,
+    200,
+    64,
+    1,
+    { x: 132, y: 4, vx: 0, vy: 0, age: 0 },
+    'idle',
+    0.1
+  ).frame;
+  assert.equal(caught.state, species.behavior.caught);
+  assert.equal(caught.remaining, happySeconds);
+  assert.deepEqual(species.behavior.states[caught.state].next, [{ state: 'idle', weight: 1 }]);
+}
+assert.equal(core.cheer(seed, animal).remaining, 3, 'Legacy animal greeting duration is preserved');
+console.log(
+  'Fixed anime action timings, one-cycle gestures, no repeats and event interruptions passed.'
+);

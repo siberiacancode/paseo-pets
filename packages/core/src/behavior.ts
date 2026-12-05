@@ -19,6 +19,8 @@ export interface BehaviorState {
   maxHeight?: number;
   motion: 'chase' | 'climb' | 'fall' | 'still' | 'walk';
   next: readonly Transition[];
+  /** Explicit event duration; omitted states retain the legacy 3-second reaction. */
+  reactionDuration?: number;
   reverseChance?: number;
   speed: number;
   sprite: string;

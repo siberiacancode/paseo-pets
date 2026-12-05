@@ -4,28 +4,42 @@ import { searchCatalog } from '@siberia-pets/core';
 import * as vscode from 'vscode';
 
 const categories = [
-  { pack: 'anime', label: 'Anime', icon: 'anime-face' },
-  { pack: 'animals', label: 'Animals', icon: 'dog-face' },
-  { pack: 'pokemon', label: 'Pokémon', icon: 'pokeball' }
+  { pack: 'anime', label: 'Anime' },
+  { pack: 'animals', label: 'Animals' },
+  { pack: 'pokemon', label: 'Pokémon' }
 ] as const;
 
-type CategoryButton = vscode.QuickInputButton & { pack?: Species['pack'] };
-type PetItem = vscode.QuickPickItem & { id: string };
+type PickerItem = vscode.QuickPickItem & ({ id: string } | { pack: Species['pack'] });
 
-/** Native Quick Pick supports title buttons; each category replaces the visible list. */
+/** Two-step native wizard: choose a category, then a character. */
 export function showPetPicker(
   catalog: readonly Species[],
-  add: (species: string) => Promise<boolean>,
-  extensionUri: vscode.Uri
+  add: (species: string) => Promise<boolean>
 ) {
-  const picker = vscode.window.createQuickPick<PetItem>();
-  let pack: Species['pack'] = 'anime';
+  const picker = vscode.window.createQuickPick<PickerItem>();
+  let pack: Species['pack'] | undefined;
   let shiny = false;
   let closed = false;
   const fill = () => {
+    picker.totalSteps = 2;
+    picker.step = pack ? 2 : 1;
+    if (!pack) {
+      picker.title = 'Add pet';
+      picker.placeholder = 'Choose a category';
+      picker.buttons = [];
+      const query = picker.value.trim().toLowerCase();
+      picker.items = categories
+        .filter((item) => item.label.toLowerCase().includes(query))
+        .map((item) => ({
+          pack: item.pack,
+          label: item.label,
+          alwaysShow: true
+        }));
+      return;
+    }
     const category = categories.find((item) => item.pack === pack)!;
     picker.title = `Add pet · ${category.label}${pack === 'pokemon' && shiny ? ' · Shiny' : ''}`;
-    picker.placeholder = 'Search by name or #ID · Switch categories using the buttons above';
+    picker.placeholder = 'Choose a character · Search by name or #ID';
     picker.items = searchCatalog(catalog, pack, picker.value, shiny).map((species) => ({
       id: species.id,
       label: species.name,
@@ -36,43 +50,44 @@ export function showPetPicker(
             ? species.variant
             : undefined,
       iconPath: vscode.Uri.parse(species.idle),
-      // Shared search handles #IDs and variants; prevent a second native filter hiding matches.
       alwaysShow: true
     }));
-    const buttons: CategoryButton[] = categories.map((item) => ({
-      pack: item.pack,
-      iconPath: {
-        light: vscode.Uri.joinPath(extensionUri, 'media', `${item.icon}-light.svg`),
-        dark: vscode.Uri.joinPath(extensionUri, 'media', `${item.icon}-dark.svg`)
-      },
-      tooltip: `${item.label}${item.pack === pack ? ' (selected)' : ''}`
-    }));
-    if (pack === 'pokemon')
-      buttons.push({
-        iconPath: new vscode.ThemeIcon(shiny ? 'sparkle-filled' : 'sparkle'),
-        tooltip: shiny ? 'Show regular colours' : 'Show shiny'
-      });
-    picker.buttons = buttons;
+    picker.buttons =
+      pack === 'pokemon'
+        ? [
+            vscode.QuickInputButtons.Back,
+            {
+              iconPath: new vscode.ThemeIcon(shiny ? 'sparkle-filled' : 'sparkle'),
+              tooltip: shiny ? 'Show regular colours' : 'Show shiny'
+            }
+          ]
+        : [vscode.QuickInputButtons.Back];
   };
   picker.matchOnDescription = true;
   const subscriptions = [
     picker.onDidChangeValue(fill),
-    picker.onDidTriggerButton((button: CategoryButton) => {
+    picker.onDidTriggerButton((button) => {
       if (!picker.enabled) return;
-      if (button.pack) {
-        pack = button.pack;
+      if (button === vscode.QuickInputButtons.Back) {
+        pack = undefined;
         picker.value = '';
-      } else shiny = !shiny;
+      } else if (pack === 'pokemon') shiny = !shiny;
       fill();
     }),
     picker.onDidAccept(async () => {
       if (!picker.enabled) return;
       if (picker.selectedItems.length === 0) return;
       const chosen = picker.selectedItems[0];
+      if ('pack' in chosen) {
+        pack = chosen.pack;
+        picker.value = '';
+        fill();
+        return;
+      }
       picker.enabled = false;
       picker.busy = true;
       try {
-        if (await add(chosen.id)) picker.hide();
+        if ((await add(chosen.id)) && !closed) picker.hide();
       } catch {
         void vscode.window.showErrorMessage('Could not add this pet. Please try again.');
       } finally {

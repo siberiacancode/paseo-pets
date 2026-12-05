@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import process from 'node:process';
 import { compileFunction } from 'node:vm';
 
+const backButton = { tooltip: 'Back' };
 let current;
 const createQuickPick = () => {
   const handlers = {};
@@ -36,11 +37,15 @@ const createQuickPick = () => {
       this.value = value;
       handlers.change(value);
     },
-    category(pack) {
-      handlers.button(this.buttons.find((button) => button.pack === pack));
+    async category(pack) {
+      this.selectedItems = [this.items.find((item) => item.pack === pack)];
+      await handlers.accept();
+    },
+    back() {
+      handlers.button(backButton);
     },
     shiny() {
-      handlers.button(this.buttons.find((button) => !button.pack));
+      handlers.button(this.buttons.find((button) => button !== backButton));
     },
     async choose(id) {
       this.selectedItems = [this.items.find((item) => item.id === id)];
@@ -52,6 +57,7 @@ const createQuickPick = () => {
 };
 const vscode = {
   window: { createQuickPick, showErrorMessage() {} },
+  QuickInputButtons: { Back: backButton },
   Uri: { parse: (value) => value, joinPath: (base, ...parts) => [base, ...parts].join('/') },
   ThemeIcon: class {
     constructor(id) {
@@ -82,34 +88,40 @@ compileFunction(result.outputFiles[0].text, ['require', 'module', 'exports'])(
 const { showPetPicker, createCatalog } = module.exports;
 const { catalog } = createCatalog((path) => path);
 const added = [];
-showPetPicker(
-  catalog,
-  async (id) => {
-    added.push(id);
-    return true;
-  },
-  'extension:'
-);
+showPetPicker(catalog, async (id) => {
+  added.push(id);
+  return true;
+});
 assert(current.visible);
+assert.equal(current.step, 1);
+assert.equal(current.totalSteps, 2);
+assert.deepEqual(
+  current.items.map((item) => item.label),
+  ['Anime', 'Animals', 'Pokémon']
+);
+assert.equal(current.buttons.length, 0);
+assert(
+  current.items.every((item) => item.iconPath === undefined),
+  'Categories contain text only'
+);
+current.change('anim');
+assert.equal(current.items.length, 2);
+await current.category('anime');
+assert.equal(current.step, 2);
 assert(current.items.every((item) => item.id.startsWith('anime:')));
-assert.equal(current.buttons.length, 3);
-for (const [pack, icon] of [
-  ['anime', 'anime-face'],
-  ['animals', 'dog-face'],
-  ['pokemon', 'pokeball']
-]) {
-  assert.deepEqual(current.buttons.find((button) => button.pack === pack).iconPath, {
-    light: `extension:/media/${icon}-light.svg`,
-    dark: `extension:/media/${icon}-dark.svg`
-  });
-}
-current.category('animals');
+assert.deepEqual(added, [], 'Category selection never creates a pet');
+current.back();
+assert.equal(current.step, 1);
+assert.equal(current.value, '');
+await current.category('animals');
+assert.equal(current.step, 2);
 assert(current.items.every((item) => item.id.startsWith('animals:')));
 current.change('dog brown');
 assert(current.items.some((item) => item.id === 'animals:dog:brown'));
-current.category('pokemon');
+current.back();
+await current.category('pokemon');
 assert.equal(current.value, '');
-assert.equal(current.buttons.length, 4);
+assert.equal(current.buttons.length, 2);
 assert(current.items.every((item) => item.id.endsWith(':default')));
 current.change('#025');
 assert(current.items.some((item) => item.id === 'pokemon:pikachu:default'));
@@ -119,7 +131,8 @@ assert(current.title.includes('Shiny'));
 await current.choose('pokemon:pikachu:shiny');
 assert.deepEqual(added, ['pokemon:pikachu:shiny']);
 assert(current.disposed && !current.visible);
-showPetPicker(catalog, async () => false, 'extension:');
+showPetPicker(catalog, async () => false);
+await current.category('anime');
 await current.choose('anime:naruto:default');
 assert(
   current.visible && current.enabled && !current.busy,
@@ -128,5 +141,5 @@ assert(
 current.hide();
 assert.deepEqual(added, ['pokemon:pikachu:shiny'], 'Cancellation does not add a pet');
 process.stdout.write(
-  'Native catalog passed: three categories, search, shiny, selection, rejection and cancellation.\n'
+  'Native wizard passed: category step, back, all categories, search, shiny, selection, rejection and cancellation.\n'
 );

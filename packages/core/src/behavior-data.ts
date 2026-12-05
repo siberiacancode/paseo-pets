@@ -175,8 +175,7 @@ export function createAnimalBehavior(
 }
 
 export interface WeightedBehavior {
-  holdMax: number;
-  holdMin: number;
+  happyDuration: number;
   speed: number;
   weights: Readonly<Record<string, number>>;
 }
@@ -189,8 +188,17 @@ export function createWeightedBehavior(
   const next = Object.entries(source.weights)
     .filter(([state, weight]) => weight > 0 && frames[state])
     .map(([state, weight]) => ({ state, weight }));
+  const durations: Record<string, number> = {
+    idle: 5,
+    walk: 10,
+    run: 4,
+    sleep: 20,
+    happy: source.happyDuration
+  };
+  const rest: Transition[] = [{ state: 'idle', weight: 1 }];
   const states: Partial<Record<string, BehaviorState>> = {};
   for (const state of Object.keys(frames)) {
+    const seconds = durations[state] ?? 5;
     states[state] = {
       bodyMotion:
         state === 'idle'
@@ -201,8 +209,9 @@ export function createWeightedBehavior(
       sprite: state,
       motion: state === 'walk' || state === 'run' ? 'walk' : 'still',
       speed: state === 'run' ? 1.6 : 1,
-      duration: [source.holdMin, source.holdMax],
-      next,
+      duration: [seconds, seconds],
+      reactionDuration: seconds,
+      next: state === 'happy' ? rest : next.filter((choice) => choice.state !== state),
       turnAtEdge: true,
       reverseChance: 0.35
     };
@@ -219,12 +228,12 @@ export function createWeightedBehavior(
     sprite: frames.happy ? 'happy' : 'idle',
     motion: 'still',
     speed: 0,
-    duration: [3, 3],
-    next
+    duration: [frames.happy ? source.happyDuration : 5, frames.happy ? source.happyDuration : 5],
+    next: rest
   };
   return {
     initial: 'idle',
-    initialHold: 2,
+    initialHold: 5,
     speed: source.speed * 0.675,
     sizeSpeed,
     speedVariation: [1, 1],

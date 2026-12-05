@@ -12,11 +12,10 @@ export const animeCharacters = [
         idle: 3,
         walk: 5,
         run: 2,
-        sleep: 1,
+        sleep: 0.25,
         happy: 1
       },
-      holdMin: 2,
-      holdMax: 6
+      happyDuration: 0.68
     },
     frames: {
       idle: 'anime/naruto/idle.gif',
@@ -38,11 +37,10 @@ export const animeCharacters = [
         idle: 3,
         walk: 5,
         run: 2,
-        sleep: 1,
+        sleep: 0.25,
         happy: 1
       },
-      holdMin: 2,
-      holdMax: 6
+      happyDuration: 0.68
     },
     frames: {
       idle: 'anime/gojo/idle.gif',
@@ -64,11 +62,10 @@ export const animeCharacters = [
         idle: 3,
         walk: 5,
         run: 2,
-        sleep: 1,
+        sleep: 0.25,
         happy: 1
       },
-      holdMin: 2,
-      holdMax: 6
+      happyDuration: 0.68
     },
     frames: {
       idle: 'anime/luffy/idle.gif',
@@ -90,11 +87,10 @@ export const animeCharacters = [
         idle: 3,
         walk: 5,
         run: 3,
-        sleep: 1,
+        sleep: 0.25,
         happy: 1
       },
-      holdMin: 2,
-      holdMax: 6
+      happyDuration: 0.68
     },
     frames: {
       idle: 'anime/chainsaw-man/idle.gif',
@@ -116,11 +112,10 @@ export const animeCharacters = [
         idle: 5,
         walk: 5,
         run: 1,
-        sleep: 1,
+        sleep: 0.25,
         happy: 1
       },
-      holdMin: 2,
-      holdMax: 6
+      happyDuration: 0.68
     },
     frames: {
       idle: 'anime/makima/idle.gif',
@@ -142,11 +137,10 @@ export const animeCharacters = [
         idle: 3,
         walk: 5,
         run: 3,
-        sleep: 1,
+        sleep: 0.25,
         happy: 2
       },
-      holdMin: 2,
-      holdMax: 6
+      happyDuration: 0.68
     },
     frames: {
       idle: 'anime/yuji-itadori/idle.gif',
@@ -171,8 +165,7 @@ export const animeCharacters = [
         sleep: 3,
         happy: 1
       },
-      holdMin: 2,
-      holdMax: 6
+      happyDuration: 0.68
     },
     frames: {
       idle: 'anime/seishiro-nagi/idle.gif',
@@ -194,11 +187,10 @@ export const animeCharacters = [
         idle: 3,
         walk: 5,
         run: 2,
-        sleep: 1,
+        sleep: 0.25,
         happy: 1
       },
-      holdMin: 2,
-      holdMax: 6
+      happyDuration: 0.68
     },
     frames: {
       idle: 'anime/izede/idle.gif',
@@ -220,11 +212,10 @@ export const animeCharacters = [
         idle: 3,
         walk: 5,
         run: 2,
-        sleep: 1,
+        sleep: 0.25,
         happy: 1
       },
-      holdMin: 2,
-      holdMax: 6
+      happyDuration: 0.68
     },
     frames: {
       idle: 'anime/siberiacancode/idle.gif',
@@ -246,11 +237,10 @@ export const animeCharacters = [
         idle: 3,
         walk: 5,
         run: 2,
-        sleep: 1,
+        sleep: 0.25,
         happy: 1
       },
-      holdMin: 2,
-      holdMax: 6
+      happyDuration: 0.68
     },
     frames: {
       idle: 'anime/vlad/idle.gif',
@@ -258,6 +248,31 @@ export const animeCharacters = [
       run: 'anime/vlad/run.gif',
       sleep: 'anime/vlad/sleep.gif',
       happy: 'anime/vlad/happy.gif'
+    }
+  },
+  {
+    id: 'kvvelian',
+    name: 'kvvelian',
+    frameWidth: 64,
+    frameHeight: 64,
+    footY: 60,
+    behavior: {
+      speed: 42,
+      weights: {
+        idle: 3,
+        walk: 5,
+        run: 2,
+        sleep: 0.25,
+        happy: 2
+      },
+      happyDuration: 0.68
+    },
+    frames: {
+      idle: 'anime/kvvelian/idle.gif',
+      walk: 'anime/kvvelian/walk.gif',
+      run: 'anime/kvvelian/run.gif',
+      sleep: 'anime/kvvelian/sleep.gif',
+      happy: 'anime/kvvelian/happy.gif'
     }
   }
 ] as const;

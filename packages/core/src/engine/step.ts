@@ -162,5 +162,8 @@ export function cheer(frame: Frame, species: Species): Frame {
   const state =
     species.behavior.cheer.find((name) => species.behavior.states[name]) ??
     species.behavior.initial;
-  return { ...enterState(frame, species, state), remaining: 3 };
+  return {
+    ...enterState(frame, species, state),
+    remaining: species.behavior.states[state]?.reactionDuration ?? 3
+  };
 }

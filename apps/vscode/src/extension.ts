@@ -101,7 +101,7 @@ export function activate(context: vscode.ExtensionContext) {
     return true;
   };
 
-  const pick = () => showPetPicker(catalog, add, context.extensionUri);
+  const pick = () => showPetPicker(catalog, add);
 
   const random = () => {
     const settings = readSettings();

@@ -26,5 +26,8 @@ export function reactToActivity(
           activity !== 'working')
       );
     }) ?? behavior.initial;
-  return { ...enterState(frame, species, state), remaining: 3 };
+  return {
+    ...enterState(frame, species, state),
+    remaining: species.behavior.states[state]?.reactionDuration ?? 3
+  };
 }
