@@ -1,6 +1,6 @@
 {
   "name": "vscode-pixel-pets",
-  "displayName": "Pixel Pets",
+  "displayName": "VSCode Pixel Pets",
   "publisher": "siberiacancode",
   "version": "1.0.0",
   "description": "Pixel pets that walk and play in a tiny world in your VS Code sidebar.",
