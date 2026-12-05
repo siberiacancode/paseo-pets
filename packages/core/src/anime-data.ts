@@ -176,6 +176,31 @@ export const animeCharacters = [
     }
   },
   {
+    id: 'yoichi-isagi',
+    name: 'Yoichi Isagi',
+    frameWidth: 64,
+    frameHeight: 64,
+    footY: 60,
+    behavior: {
+      speed: 30,
+      weights: {
+        idle: 3,
+        walk: 5,
+        run: 2,
+        sleep: 0.25,
+        happy: 1
+      },
+      happyDuration: 0.68
+    },
+    frames: {
+      idle: 'anime/yoichi-isagi/idle.gif',
+      walk: 'anime/yoichi-isagi/walk.gif',
+      run: 'anime/yoichi-isagi/run.gif',
+      sleep: 'anime/yoichi-isagi/sleep.gif',
+      happy: 'anime/yoichi-isagi/happy.gif'
+    }
+  },
+  {
     id: 'izede',
     name: 'izede',
     frameWidth: 64,
