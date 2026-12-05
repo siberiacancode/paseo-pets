@@ -225,7 +225,7 @@ export function createWeightedBehavior(
   return {
     initial: 'idle',
     initialHold: 2,
-    speed: source.speed * 0.9,
+    speed: source.speed * 0.675,
     sizeSpeed,
     speedVariation: [1, 1],
     states,
