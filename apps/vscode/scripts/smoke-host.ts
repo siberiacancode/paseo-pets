@@ -22,6 +22,7 @@ export async function run() {
     await vscode.commands.executeCommand('pixelPets.random');
   }
   await vscode.commands.executeCommand('pixelPets.view.focus');
+  await vscode.commands.executeCommand('pixelPets.add');
   await vscode.commands.executeCommand('pixelPets.throwBall');
   await vscode.commands.executeCommand('pixelPets.removeAll');
   process.stdout.write('PIXEL_PETS_NATIVE_SMOKE_PASSED\n');

@@ -51,6 +51,12 @@ assert.deepEqual(
 for (const file of [
   pkg.icon,
   'media/paw.svg',
+  'media/anime-face-light.svg',
+  'media/anime-face-dark.svg',
+  'media/dog-face-light.svg',
+  'media/dog-face-dark.svg',
+  'media/pokeball-light.svg',
+  'media/pokeball-dark.svg',
   'media/shuffle-light.svg',
   'media/shuffle-dark.svg',
   'images/01-sidebar.webp'

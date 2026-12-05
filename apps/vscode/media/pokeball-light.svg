@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="#424242" shape-rendering="crispEdges">
+  <path fill-rule="evenodd" d="M5 1h6v1h2v1h1v2h1v6h-1v2h-1v1h-2v1H5v-1H3v-1H2v-2H1V5h1V3h1V2h2zM5 2v1H3v2H2v6h1v2h2v1h6v-1h2v-2h1V5h-1V3h-2V2z"/>
+  <path d="M2 7h4v1H2zM10 7h4v1h-4z"/>
+  <path fill-rule="evenodd" d="M6 6h4v4H6zM7 7v2h2V7z"/>
+</svg>

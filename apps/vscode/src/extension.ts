@@ -1,10 +1,10 @@
-import type {Species} from '@siberia-pets/core';
-
-import { createCatalog  } from '@siberia-pets/core';
+import { createCatalog } from '@siberia-pets/core';
 import { randomBytes } from 'node:crypto';
 import * as vscode from 'vscode';
 
-import type { FromView, Pet, Settings, ToView } from './protocol';
+import type { Pet, Settings, ToView } from './protocol';
+
+import { showPetPicker } from './picker';
 
 const SECTION = 'pixelPets';
 const VIEW = `${SECTION}.view`;
@@ -31,7 +31,6 @@ function readSettings(): Settings {
 class PetsView implements vscode.WebviewViewProvider {
   private view: vscode.WebviewView | undefined;
   private readonly dist: vscode.Uri;
-
   constructor(private readonly context: vscode.ExtensionContext) {
     this.dist = vscode.Uri.joinPath(context.extensionUri, 'dist');
   }
@@ -61,7 +60,8 @@ class PetsView implements vscode.WebviewViewProvider {
     const webview = view.webview;
     webview.options = { enableScripts: true, localResourceRoots: [this.dist] };
     const nonce = randomBytes(16).toString('hex');
-    const file = (name: string) => webview.asWebviewUri(vscode.Uri.joinPath(this.dist, name));
+    const file = (name: string) =>
+      webview.asWebviewUri(vscode.Uri.joinPath(this.dist, name)).toString();
     webview.html = `<!doctype html>
 <html lang="en">
 <head>
@@ -75,9 +75,7 @@ class PetsView implements vscode.WebviewViewProvider {
 <script nonce="${nonce}" src="${file('webview.js')}"></script>
 </body>
 </html>`;
-    webview.onDidReceiveMessage((message: FromView) => {
-      if (message?.type === 'ready') this.sync();
-    });
+    webview.onDidReceiveMessage(() => this.sync());
     view.onDidDispose(() => {
       if (this.view === view) this.view = undefined;
     });
@@ -92,61 +90,18 @@ export function activate(context: vscode.ExtensionContext) {
 
   const full = () => view.pets.length >= readSettings().maxPets;
   const add = async (species: string) => {
+    if (!byId.has(species)) return false;
     if (full()) {
       void vscode.window.showInformationMessage(
         'Pet limit reached. Remove some pets or raise the limit in settings.'
       );
-      return;
+      return false;
     }
     await view.setPets([...view.pets, newPet(species)]);
+    return true;
   };
 
-  const pick = () => {
-    const picker = vscode.window.createQuickPick<vscode.QuickPickItem & { id?: string }>();
-    let shiny = false;
-    const sparkle = (on: boolean): vscode.QuickInputButton => ({
-      iconPath: new vscode.ThemeIcon(on ? 'sparkle-filled' : 'sparkle'),
-      tooltip: on ? 'Show regular colours' : 'Show shiny'
-    });
-    const fill = () => {
-      const pokemon = catalog
-        .filter((s) => s.pack === 'pokemon' && s.variant === (shiny ? 'shiny' : 'default'))
-        .sort((a, b) => (a.dexId ?? 0) - (b.dexId ?? 0) || a.name.localeCompare(b.name));
-      const animals = catalog
-        .filter((s) => s.pack === 'animals')
-        .sort((a, b) => a.name.localeCompare(b.name) || a.variant.localeCompare(b.variant));
-      const row = (s: Species) => ({
-        id: s.id,
-        label: s.name,
-        description: s.dexId != null ? `#${String(s.dexId).padStart(3, '0')}` : s.variant,
-        iconPath: vscode.Uri.parse(s.idle)
-      });
-      picker.items = [
-        { label: shiny ? 'Pokémon · shiny' : 'Pokémon', kind: vscode.QuickPickItemKind.Separator },
-        ...pokemon.map(row),
-        { label: 'Animals', kind: vscode.QuickPickItemKind.Separator },
-        ...animals.map(row),
-        { label: 'Anime', kind: vscode.QuickPickItemKind.Separator },
-        ...catalog.filter((s) => s.pack === 'anime').map(row)
-      ];
-      picker.buttons = [sparkle(shiny)];
-    };
-    picker.title = 'Add pet';
-    picker.placeholder = 'Search by name or #ID';
-    picker.matchOnDescription = true;
-    fill();
-    picker.onDidTriggerButton(() => {
-      shiny = !shiny;
-      fill();
-    });
-    picker.onDidAccept(() => {
-      const chosen = picker.selectedItems[0]?.id;
-      picker.hide();
-      if (chosen) void add(chosen);
-    });
-    picker.onDidHide(() => picker.dispose());
-    picker.show();
-  };
+  const pick = () => showPetPicker(catalog, add, context.extensionUri);
 
   const random = () => {
     const settings = readSettings();
@@ -155,8 +110,8 @@ export function activate(context: vscode.ExtensionContext) {
         (settings.randomSpawnPool === 'all' || s.pack === settings.randomSpawnPool) &&
         s.variant !== 'shiny'
     );
+    if (pool.length === 0) return;
     const chosen = pool[Math.floor(Math.random() * pool.length)];
-    if (!chosen) return;
     const shiny =
       chosen.pack === 'pokemon' && Math.random() < settings.shinyProbability
         ? byId.get(chosen.id.replace(/:[^:]+$/, ':shiny'))
