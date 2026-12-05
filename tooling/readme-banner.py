@@ -18,19 +18,15 @@ W, H = 1600, 640
 
 def banner():
     pets = [
-        (li.poke('pikachu'), .25, 46, False),
-        (li.animal('dog', 'akita'), .35, 50, True),
-        (li.poke('eevee'), .44, 44, False),
-        (li.animal('fox', 'red'), .53, 48, True),
-        (li.poke('gengar'), .62, 54, False),
-        (li.animal('raccoon', 'gray'), .70, 46, True),
-        (li.poke('charizard'), .79, 74, True),
+        (li.anime('makima'), .3, 108, False),
+        (li.animal('dog', 'white'), .5, 54, True),
+        (li.poke('charizard'), .7, 124, True),
     ]
     logo = (li.ROOT / 'packages/assets/branding/icon.png').as_uri()
     css = li.CSS.replace(f'height: {li.H}px', f'height: {H}px')
     body = (f"<div class='brand'><img src='{logo}'>Siberia Pets</div>"
             f"<h1>Pixel pets for <em>your coding tools</em></h1>"
-            f"<div class='sub'>They walk and play in Paseo and Orca while you work.</div>"
+            f"<div class='sub'>They walk, play and keep you company while you work.</div>"
             f"<div style='position:absolute;left:180px;top:300px;border-radius:18px;box-shadow:0 40px 120px rgba(0,0,0,.55)'>"
             f"{li.scene('ancient-ruins', 'dark', 1240, 280, pets, radius=18)}</div>")
     return (f"<!doctype html><html><head><meta charset='utf-8'><style>{css}</style></head><body><div class='stage'><div class='grid'></div>"

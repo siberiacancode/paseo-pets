@@ -18,8 +18,9 @@ li.ICONS.update({
     'run': "<path d='m6 3 14 9-14 9z'/>",
     'blocks': "<rect x='3' y='3' width='7' height='7' rx='1'/><rect x='14' y='3' width='7' height='7' rx='1'/><rect x='3' y='14' width='7' height='7' rx='1'/><rect x='14' y='14' width='7' height='7' rx='1'/>",
     'chevr': "<path d='m9 6 6 6-6 6'/>",
+    'chevl': "<path d='m15 6-6 6 6 6'/>",
 })
-ROSTER = [(li.poke('pikachu'), .16, 34, False), (li.animal('dog', 'akita'), .38, 38, True), (li.poke('eevee'), .58, 32, False), (li.poke('charizard'), .82, 52, True)]
+ROSTER = [(li.anime('luffy'), .16, 48, False), (li.animal('dog', 'white'), .38, 24, True), (li.poke('pikachu'), .6, 28, False), (li.anime('gojo'), .84, 48, True)]
 SIDE = 380
 
 
@@ -98,21 +99,19 @@ def hero():
 
 
 def catalog():
-    rows = [('dog', 'akita', 'Dog', 'akita'), ('dog', 'black', 'Dog', 'black'), ('dog', 'brown', 'Dog', 'brown'),
-            ('fox', 'red', 'Fox', 'red'), ('fox', 'white', 'Fox', 'white')]
+    """The native two-step picker, on its second step: the Anime category."""
+    rows = [('gojo', 'Gojo'), ('luffy', 'Luffy'), ('makima', 'Makima'), ('naruto', 'Naruto')]
     items = ''.join(
-        f"<div style='display:flex;align-items:center;gap:10px;height:30px;padding:0 10px;border-radius:4px;{'background:' + C['select'] + ';' if i == 0 else ''}'>"
-        f"<img class='px' src='{li.animal(k, v)}' style='width:22px;height:22px'>{ui(n, 14)}{ui(d, 13, C['muted'])}</div>"
-        for i, (k, v, n, d) in enumerate(rows))
-    poke_rows = ''.join(
-        f"<div style='display:flex;align-items:center;gap:10px;height:30px;padding:0 10px'><img class='px' src='{li.poke(p)}' style='width:22px;height:22px'>{ui(n, 14)}{ui(d, 13, C['muted'])}</div>"
-        for p, n, d in [('pikachu', 'Pikachu', '#025'), ('eevee', 'Eevee', '#133'), ('gengar', 'Gengar', '#094')])
+        f"<div style='display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:4px;{'background:' + C['select'] + ';' if i == 2 else ''}'>"
+        f"<img class='px' src='{li.anime(k)}' style='width:28px;height:28px'>{ui(n, 14)}</div>"
+        for i, (k, n) in enumerate(rows))
     picker = (f"<div style='position:absolute;left:300px;top:42px;width:580px;background:{C['widget']};border:1px solid #3c3c3c;border-radius:8px;"
               f"box-shadow:0 12px 40px rgba(0,0,0,.5);padding:6px 8px 8px'>"
-              f"<div style='position:relative;height:26px;display:flex;align-items:center;justify-content:center'>{ui('Add pet', 13, C['muted'])}"
-              f"<div style='position:absolute;right:4px;top:5px'>{li.icon('sparkles', 15, C['fg'])}</div></div>"
-              f"<div style='height:30px;margin:4px 0 6px;border:1px solid {C['accent']};border-radius:4px;background:{C['input']};display:flex;align-items:center;padding:0 10px'>{ui('Search by name or #ID', 14, C['muted'])}</div>"
-              f"{items}<div style='height:1px;background:{C['line']};margin:6px 4px'></div>{poke_rows}</div>")
+              f"<div style='position:relative;height:26px;display:flex;align-items:center;justify-content:center'>"
+              f"<div style='position:absolute;left:4px;top:5px'>{li.icon('chevl', 15, C['fg'])}</div>{ui('Add pet · Anime', 13, C['muted'])}"
+              f"<div style='position:absolute;right:6px;top:4px'>{ui('2/2', 12, C['muted'])}</div></div>"
+              f"<div style='height:30px;margin:4px 0 6px;border:1px solid {C['accent']};border-radius:4px;background:{C['input']};display:flex;align-items:center;padding:0 10px'>"
+              f"{ui('Choose a character · Search by name or #ID', 14, C['muted'])}</div>{items}</div>")
     return window(editor_body(), explorer(), overlay=picker)
 
 
@@ -141,6 +140,6 @@ def settings():
               f"<div style='padding:18px 28px'>{search}<div style='display:flex;gap:24px;margin-top:10px'>{nav}<div style='flex:1'>{rows}</div></div></div>")
     side = (f"<div style='height:35px;display:flex;align-items:center;padding:0 20px'>{ui('EXPLORER', 11, C['muted'], extra='letter-spacing:.04em')}</div>"
             f"<div>{tree()}</div><div style='flex:1'></div>{section('OUTLINE')}{section('TIMELINE')}"
-            f"{section('PETS', True, True)}{li.scene('winter-forest', 'dark', SIDE, 230, [(li.poke('lucario'), .2, 38, True), (li.animal('fox', 'white'), .5, 36, False), (li.poke('snorlax'), .8, 50, False)], radius=0)}"
+            f"{section('PETS', True, True)}{li.scene('winter-forest', 'dark', SIDE, 230, [(li.anime('makima'), .22, 48, True), (li.animal('dog', 'white'), .5, 24, False), (li.poke('eevee'), .78, 26, False)], radius=0)}"
             f"<div style='height:64px'></div>")
     return window(editor, side, left=160, width=1280)

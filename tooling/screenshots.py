@@ -35,7 +35,7 @@ TEXT = {
         'paseo': 'Little pets wander next to your agents while you work.',
         'orca': 'Pixel pets walk and play in a panel of your Orca sidebar.',
         'vscode': 'Pixel pets walk and play in your Explorer while you code.'}),
-    '02-catalog': ('Pick <em>any pet</em>', 'Dogs, foxes and hundreds more, with shiny and colour variants.'),
+    '02-catalog': ('Pick <em>any pet</em>', 'Anime characters, animals and hundreds more, with colour and shiny variants.'),
     '03-settings': ('Make it <em>yours</em>', {
         'paseo': 'Position, scene, height, size, speed, ball games and reactions to your agents.',
         'orca': "Scene, theme, size, speed and ball play, in Orca's settings.",

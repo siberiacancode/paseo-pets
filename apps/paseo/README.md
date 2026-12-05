@@ -22,7 +22,7 @@ Install **Paseo Pets** from the [Paseo plugin registry](https://paseo.sh/plugins
 
 ## Features
 
-- Searchable catalog with shiny and colour variants
+- Anime characters, animals and hundreds more in one searchable catalog, with colour and shiny variants
 - 13 scenes, each in light and dark, following your Paseo theme
 - Top or bottom of the sidebar, with or without the title and buttons
 - Three scene heights: compact, normal and tall
@@ -38,6 +38,12 @@ Install **Paseo Pets** from the [Paseo plugin registry](https://paseo.sh/plugins
 
 ## Credits
 
-Pokémon sprites are © The Pokémon Company, Nintendo and Game Freak. Paseo Pets is a fan project and is not affiliated with or endorsed by them.
+Pokémon sprites are © The Pokémon Company, Nintendo and Game Freak. Anime characters belong to their creators and publishers. Paseo Pets is a fan project and is not affiliated with or endorsed by them.
 
 Animal sprites come from [VS Code Pets](https://github.com/tonybaloney/vscode-pets) (MIT) and Finley is © Microsoft (MIT). Their licenses are in [`packages/assets/licenses`](../../packages/assets/licenses) and ship with the plugin. Source and other plugins: [Siberia Pets](../../README.md).
+
+## Other plugins
+
+- [Pixel Pets for VS Code](../../apps/vscode/README.md)
+- [Pets for Orca](../../apps/orca/README.md)
+- [All of Siberia Pets](../../README.md)

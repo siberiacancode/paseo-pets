@@ -25,7 +25,7 @@ li = load('slides_base', 'base.py', ['x'])
 op = load('orca_panel', '../orca-panel.py', ['x'])
 W, H = li.W, li.H
 DARK = {'bg': '#0a0a0a', 'side': '#171717', 'line': 'rgba(255,255,255,.07)', 'fg': '#f0f0f0', 'muted': '#acacac'}
-ROSTER = ['animals:dog:akita', 'pokemon:pikachu:default', 'animals:fox:red', 'pokemon:charizard:default', 'pokemon:eevee:default', 'pokemon:gengar:default']
+ROSTER = ['anime:gojo:default', 'animals:dog:white', 'pokemon:pikachu:default', 'anime:naruto:default']
 
 
 def page(body):
@@ -51,10 +51,9 @@ def collapse_catalog(pg):
     pg.get_by_role('button', name='Add pets').click()
 
 
-def search_animals(query):
+def open_tab(name):
     def act(pg):
-        pg.get_by_role('tab', name='Animals').click()
-        pg.get_by_label('Search pets').fill(query)
+        pg.get_by_role('tab', name=name).click()
     return act
 
 
@@ -90,7 +89,7 @@ def hero(b, base):
 
 
 def catalog(b, base):
-    panel = panel_shot(b, base, width=340, height=600, act=search_animals('dog'), settings={'scene': 'autumn-forest'})
+    panel = panel_shot(b, base, width=340, height=600, act=open_tab('Anime'), settings={'scene': 'autumn-forest'})
     return page(f"<h1>Pick <em>any pet</em></h1>"
                 f"<div class='sub'>Dogs, foxes and hundreds more, with shiny and colour variants.</div>{window(panel)}")
 
@@ -131,9 +130,8 @@ def scenes(b, base):
 
 
 def cover(b, base):
-    pets = [(li.poke('pikachu'), .25, 46, False), (li.animal('dog', 'akita'), .35, 50, True), (li.poke('eevee'), .44, 44, False),
-            (li.animal('fox', 'red'), .53, 48, True), (li.poke('gengar'), .62, 54, False), (li.animal('raccoon', 'gray'), .70, 46, True),
-            (li.poke('charizard'), .79, 74, True)]
+    pets = [(li.anime('luffy'), .28, 96, False), (li.animal('dog', 'white'), .44, 48, True), (li.poke('pikachu'), .58, 52, False),
+            (li.poke('charizard'), .74, 112, True)]
     return page(f"<h1>Pixel pets <em>for Orca</em></h1>"
                 f"<div class='sub'>They walk, play and chase the ball while you work.</div>"
                 f"<div style='position:absolute;left:180px;top:330px;border-radius:18px;box-shadow:0 40px 120px rgba(0,0,0,.55)'>"

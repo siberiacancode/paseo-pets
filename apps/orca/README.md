@@ -19,7 +19,7 @@ Install **Pets for Orca** from the [Orca plugin directory](https://orca.dev/plug
 
 ## Features
 
-- Searchable catalog with shiny and colour variants
+- Anime characters, animals and hundreds more in one searchable catalog, with colour and shiny variants
 - 13 scenes, each in light and dark, following your Orca theme
 - Three scene heights, four pet sizes, three speeds
 - Click the scene to throw a ball, or drag to fling it
@@ -38,6 +38,12 @@ Your pets are saved in the plugin's own Orca storage and its options in Orca's s
 
 ## Credits
 
-Pokémon sprites are © The Pokémon Company, Nintendo and Game Freak. Pets for Orca is a fan project and is not affiliated with or endorsed by them, or by Orca.
+Pokémon sprites are © The Pokémon Company, Nintendo and Game Freak. Anime characters belong to their creators and publishers. Pets for Orca is a fan project and is not affiliated with or endorsed by them, or by Orca.
 
 Animal sprites come from [VS Code Pets](https://github.com/tonybaloney/vscode-pets) (MIT) and Finley is © Microsoft (MIT). Their licenses are in [`licenses/`](../../packages/assets/licenses) and ship with the plugin. Source and other plugins: [Siberia Pets](../../README.md).
+
+## Other plugins
+
+- [Paseo Pets](../../apps/paseo/README.md)
+- [Pixel Pets for VS Code](../../apps/vscode/README.md)
+- [All of Siberia Pets](../../README.md)

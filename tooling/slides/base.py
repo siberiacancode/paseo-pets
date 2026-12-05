@@ -2,7 +2,9 @@
 
 Scenes, sprites, the dark "Follow-up" stage and an outline icon set, drawn as HTML for Playwright.
 """
+import json
 import math
+import subprocess
 import re
 from pathlib import Path
 from functools import lru_cache
@@ -22,6 +24,10 @@ def url(p):
 def poke(name, variant='default', state='idle'):
     hit = next(A.glob(f'pokemon/gen*/{name}/{variant}_{state}_8fps.gif'))
     return hit.as_uri()
+
+
+def anime(name, state='idle'):
+    return url(f'anime/{name}/{state}.gif')
 
 
 def animal(kind, color, state='idle'):
@@ -67,14 +73,23 @@ def page(body, app='paseo', brand='Paseo Pets'):
 
 
 def scene_meta():
-    """Scene sizes, ground rows and floor strips, read from packages/core/src/scenes.ts (dark mode)."""
-    src = (ROOT / 'packages/core/src/scenes.ts').read_text()
-    rx = re.compile(r"id: '([\w-]+)'.*?dark: \{ background: '[^']+', width: (\d+), height: (\d+), groundY: (\d+), mirror: (\w+), "
-                    r"floor: (undefined|\{ uri: '[^']+', width: (\d+), height: (\d+), groundY: (\d+) \})")
+    """Scene sizes, ground rows and floor strips (dark mode), read from packages/core/src/scenes.ts with TypeScript."""
+    script = (
+        "const ts=require('typescript'),fs=require('fs');"
+        "const src=fs.readFileSync('packages/core/src/scenes.ts','utf8');"
+        "const js=ts.transpileModule(src,{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;"
+        "const m={exports:{}};new Function('module','exports','require',js)(m,m.exports,require);"
+        "console.log(JSON.stringify(m.exports.sceneDefinitions))"
+    )
+    data = json.loads(subprocess.run(['node', '-e', script], cwd=ROOT, capture_output=True, text=True, check=True).stdout)
     out = {}
-    for m in rx.findall(src):
-        floor = None if m[5] == 'undefined' else {'width': int(m[6]), 'height': int(m[7]), 'groundY': int(m[8])}
-        out[m[0]] = {'width': int(m[1]), 'height': int(m[2]), 'groundY': int(m[3]), 'mirror': m[4] == 'true', 'floor': floor}
+    for scene in data:
+        dark = scene.get('dark')
+        if not dark:
+            continue
+        floor = dark.get('floor')
+        out[scene['id']] = {'width': dark['width'], 'height': dark['height'], 'groundY': dark['groundY'], 'mirror': dark['mirror'],
+                            'floor': floor and {'width': floor['width'], 'height': floor['height'], 'groundY': floor['groundY']}}
     return out
 
 
@@ -176,12 +191,10 @@ def nav_row(ic, label):
 
 def hero():
     pets = [
-        (poke('pikachu'), .09, 30, False),
-        (poke('lucario'), .23, 40, True),
-        (poke('gengar'), .38, 36, False),
-        (poke('eevee'), .52, 28, True),
-        (poke('mewtwo'), .67, 46, False),
-        (poke('charizard'), .86, 52, True),
+        (anime('naruto'), .14, 46, False),
+        (animal('dog', 'white'), .36, 24, True),
+        (poke('pikachu'), .58, 26, False),
+        (poke('charizard'), .82, 52, True),
     ]
     rows = ''.join(nav_row(i, l) for i, l in [('plus', 'New workspace'), ('clock', 'History'), ('search', 'Search'), ('cal', 'Schedules')])
     ws = ''.join(
@@ -237,8 +250,8 @@ def settings():
     behavior = (setting_row('Movement speed', select('Normal'))
                 + setting_row('Play with ball', toggle(True))
                 + setting_row('React to agent activity', toggle(True), last=True))
-    pets = [(poke('pikachu'), .16, 28, False), (poke('umbreon'), .38, 30, True), (poke('gengar'), .6, 32, False), (poke('charizard'), .83, 44, True)]
-    pets2 = [(poke('lucario'), .22, 36, True), (poke('eevee'), .5, 26, False), (poke('garchomp'), .78, 42, False)]
+    pets = [(anime('luffy'), .16, 42, False), (poke('eevee'), .4, 24, True), (anime('makima'), .62, 44, False), (poke('charizard'), .85, 46, True)]
+    pets2 = [(anime('naruto'), .22, 42, True), (animal('dog', 'white'), .5, 22, False), (poke('pikachu'), .78, 24, False)]
     label = lambda t: f"<div class='ui muted' style='font-size:13px;margin:0 2px 10px'>{t}</div>"
     preview = (f"<div style='position:absolute;left:56px;top:56px;width:404px'>{label('With title and buttons')}{pets_toolbar('gear')}<div style='height:6px'></div>"
                f"{scene('winter-forest', 'dark', 404, 172, pets)}<div style='height:44px'></div>"
@@ -255,32 +268,32 @@ def settings():
 
 
 def catalog():
-    rows_data = [(animal('dog', 'akita'), 'Dog', 'akita'), (animal('dog', 'brown'), 'Dog', 'brown'), (animal('dog', 'white'), 'Dog', 'white'),
-                 (animal('fox', 'red'), 'Fox', 'red'), (animal('fox', 'white'), 'Fox', 'white'),
-                 (poke('charizard'), 'Charizard', None), (poke('pikachu'), 'Pikachu', None), (poke('mewtwo'), 'Mewtwo', None),
-                 (poke('gengar'), 'Gengar', None), (poke('lucario'), 'Lucario', None)]
+    rows_data = [(anime('gojo'), 'Gojo', None), (anime('luffy'), 'Luffy', None), (anime('makima'), 'Makima', None),
+                 (anime('naruto'), 'Naruto', None)]
     rows = ''
     for i, (src, name, variant) in enumerate(rows_data):
-        bg = 'background:rgba(255,255,255,.08);' if i == 3 else ''
+        bg = 'background:rgba(255,255,255,.08);' if i == 2 else ''
         sub = f"<div class='muted' style='font-size:12.5px;margin-top:1px'>{variant}</div>" if variant else ''
-        rows += (f"<div class='ui' style='display:flex;align-items:center;gap:14px;height:48px;padding:0 12px;border-radius:8px;{bg}'>"
-                 f"<div style='position:relative;width:40px;height:40px'>{sprite(src, 28, 'position:absolute;left:20px;bottom:5px;')}</div>"
+        rows += (f"<div class='ui' style='display:flex;align-items:center;gap:14px;height:52px;padding:0 12px;border-radius:8px;{bg}'>"
+                 f"<div style='position:relative;width:40px;height:44px'>{sprite(src, 36 if variant is None else 28, 'position:absolute;left:20px;bottom:5px;')}</div>"
                  f"<div><div style='font-size:16px'>{name}</div>{sub}</div></div>")
+    tabs = ''.join(f"<div class='ui' style='flex:1;height:32px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;"
+                   f"{'background:#333;color:#f4eef1' if on else 'color:#9a9a9a'}'>{label}</div>"
+                   for label, on in [('Anime', True), ('Animals', False),
+                                     (f"<img class='px' src='{poke('pikachu')}' style='width:26px;height:26px;image-rendering:pixelated'>", False)])
     pop = (f"<div style='position:absolute;left:520px;top:58px;width:440px;padding:8px;background:#212121;border:1px solid #333;border-radius:14px;"
            f"box-shadow:0 24px 60px rgba(0,0,0,.5)'>"
            f"<div class='ui' style='display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border:1px solid #333;border-radius:8px;background:#2a2a2a;margin-bottom:8px'>"
            f"{icon('search', 17)}<span class='muted' style='font-size:15px'>Search by name or #ID</span></div>"
-           f"{rows}</div>")
+           f"<div style='display:flex;gap:4px;margin-bottom:8px'>{tabs}</div>{rows}</div>")
     strip = ''.join(
         f"<div style='position:relative;width:76px;height:76px'>{sprite(s, 46, 'position:absolute;left:38px;bottom:8px;', flip)}</div>"
-        for s, flip in [(animal('dog', 'akita'), False), (animal('dog', 'black'), True), (animal('dog', 'red'), False), (animal('fox', 'red'), True),
-                        (animal('fox', 'white'), False), (poke('charizard', 'shiny'), False), (poke('pikachu', 'shiny'), True), (poke('gengar', 'shiny'), False),
-                        (poke('rayquaza', 'shiny'), True), (poke('umbreon', 'shiny'), False)])
-    side_pets = [(animal('dog', 'brown'), .22, 30, False), (poke('pikachu'), .5, 26, True), (poke('charizard'), .78, 42, True)]
+        for s, flip in [(animal('dog', 'white'), False), (animal('dog', 'akita'), True), (poke('pikachu', 'shiny'), False), (poke('charizard', 'shiny'), True)])
+    side_pets = [(anime('gojo'), .2, 44, False), (animal('dog', 'white'), .45, 22, True), (poke('gengar'), .72, 32, True)]
     side = (f"<div style='position:absolute;left:44px;top:58px;width:420px'>{pets_toolbar('plus')}<div style='height:6px'></div>"
             f"{scene('magic-forest', 'dark', 420, 170, side_pets)}"
-            f"<div class='ui muted' style='font-size:13px;margin:34px 4px 10px'>Shiny and colour variants</div>"
-            f"<div style='display:grid;grid-template-columns:repeat(5,76px);gap:10px 8px'>{strip}</div></div>")
+            f"<div class='ui muted' style='font-size:13px;margin:34px 4px 10px'>Characters, colours and shiny variants</div>"
+            f"<div style='display:grid;grid-template-columns:repeat(4,76px);gap:10px 8px'>{strip}</div></div>")
     body = (f"<h1>Pick <em>any pet</em></h1>"
             f"<div class='sub'>Dogs, foxes and hundreds more, with shiny and colour variants.</div>"
             f"<div class='win' style='left:300px;top:320px;width:1000px;height:760px'>{side}{pop}</div>")

@@ -6,35 +6,32 @@
 
 </div>
 
-Pixel pets that walk and play in a tiny world inside Paseo, VS Code and Orca. Hundreds of pets, 13 pixel-art scenes in light and dark. In Paseo they also **react to your agents** 🐾
+Pixel pets that walk and play in a **tiny world** right in your editor's sidebar. Pick from **hundreds of characters**, drop them into one of **13 pixel-art scenes** with light and dark versions, and let them keep you company while you work 🐾
 
 ![Siberia Pets](packages/assets/branding/banner.png)
 
-## Plugins
+## Features
 
-| Plugin                     | App                                                                          |                                                                                                                                                                                                 |
-| -------------------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Paseo Pets](apps/paseo)   | [Paseo](https://paseo.sh) sidebar                                            | [Paseo plugin registry](https://paseo.sh/plugins)                                                                                                                                               |
-| [Pixel Pets](apps/vscode)  | [VS Code](https://code.visualstudio.com), Cursor, Windsurf: Explorer section | [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=siberiacancode.vscode-pixel-pets) · [Open VSX](https://open-vsx.org/extension/siberiacancode/vscode-pixel-pets) |
-| [Pets for Orca](apps/orca) | [Orca](https://orca.dev) right sidebar                                       | [Orca plugin directory](https://orca.dev/plugins/siberiacancode/siberia-pets)                                                                                                                   |
-
-Anime characters, animals and Pokémon share one catalog and behavior model in all three plugins. The shared engine reads animation states, weighted transitions, movement and reactions from character data.
-
-## Repository
-
-```
-apps/paseo        Paseo Pets
-apps/orca         Pets for Orca
-apps/vscode       Pixel Pets for VS Code
-packages/core     pet engine, catalog and scenes shared by the plugins
-packages/assets   sprites, scenes, logo and third-party licenses
-tooling           store screenshots (screenshots.py), scene import, Orca panel preview, banner
-```
+- Anime characters, animals and hundreds more in one searchable catalog, with colour and shiny variants
+- 13 scenes, each in light and dark, following your theme
+- Pets walk, run, nap, celebrate and chase the ball you throw
+- Several pet sizes and speeds
+- Respects reduced motion
 
 ## Credits
 
-Pokémon sprites are © The Pokémon Company, Nintendo and Game Freak. Siberia Pets is a fan project and is not affiliated with or endorsed by them.
+Pokémon sprites are © The Pokémon Company, Nintendo and Game Freak. Anime characters belong to their creators and publishers. Siberia Pets is a fan project and is not affiliated with or endorsed by them.
 
 Animal sprites come from [VS Code Pets](https://github.com/tonybaloney/vscode-pets) (MIT) and Finley is © Microsoft (MIT). Their licenses are in [`packages/assets/licenses`](packages/assets/licenses) and ship with each plugin.
 
 The code is [MIT](LICENSE) licensed.
+
+## Docs
+
+- [`apps/paseo`](apps/paseo/README.md)
+- [`apps/vscode`](apps/vscode/README.md)
+- [`apps/orca`](apps/orca/README.md)
+
+<br>
+
+![Code is better with company: thank you from siberiacancode and Vlad](packages/assets/branding/footer.png)
