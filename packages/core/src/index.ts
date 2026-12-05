@@ -1,3 +1,4 @@
+export * from "./ball-sprite";
 export * from "./behavior";
 export * from "./behavior-data";
 export * from "./body-motion";

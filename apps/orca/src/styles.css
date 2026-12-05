@@ -147,8 +147,6 @@ img {
 .ball {
   position: absolute;
   left: 0;
-  border-radius: 50%;
-  background: var(--success);
   pointer-events: none;
 }
 

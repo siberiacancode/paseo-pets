@@ -3,6 +3,7 @@ import type { Ball, Frame } from '@siberia-pets/core';
 import {
   advanceBall,
   BALL_RADII,
+  ballGeometry,
   bodyPose,
   cheer,
   crispSize,
@@ -393,9 +394,14 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
       )}
       <div
         ref={ballNode}
+        aria-hidden='true'
         className='ball'
         style={{ bottom: ground, width: radius * 2, height: radius * 2, display: 'none' }}
-      />
+      >
+        {ballGeometry(radius * 2).map((pixel) => (
+          <span key={`${pixel.left}:${pixel.top}`} style={{ position: 'absolute', ...pixel }} />
+        ))}
+      </div>
     </div>
   );
 };

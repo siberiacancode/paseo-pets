@@ -5,6 +5,7 @@ import { Icon, SidebarRow } from '@getpaseo/plugin/client/ui';
 import {
   advanceBall,
   BALL_RADII,
+  ballGeometry,
   bodyPose,
   cheer,
   crispSize as crispPixels,
@@ -40,10 +41,10 @@ import { IconButton } from './ui';
 import { useSurface } from './use-surface';
 
 interface Visual {
-  bodyY: Animated.Value;
   bodyScale: Animated.Value;
   bodyState: string;
   bodyTime: number;
+  bodyY: Animated.Value;
   flip: Animated.Value;
   shadowOpacity: Animated.Value;
   shadowWidth: Animated.Value;
@@ -96,8 +97,6 @@ const Creature = memo(
           onPress={onGreet}
         >
           <Animated.Image
-            resizeMode='contain'
-            source={{ uri }}
             style={[
               {
                 width: size,
@@ -112,6 +111,8 @@ const Creature = memo(
               },
               PIXELATED
             ]}
+            resizeMode='contain'
+            source={{ uri }}
           />
         </Pressable>
       </Animated.View>
@@ -471,7 +472,6 @@ export const Pets = (
             return visual ? (
               <Creature
                 key={id}
-                renderScale={byId.get(frames.current.get(id)!.species)!.renderScale ?? 1}
                 anchor={(() => {
                   const geometry = byId.get(frames.current.get(id)!.species)!.geometry;
                   return geometry ? geometry.footY / geometry.height : 1;
@@ -480,6 +480,7 @@ export const Pets = (
                   ground - sink - footOffset(byId.get(frames.current.get(id)!.species)!, size)
                 }
                 name={byId.get(frames.current.get(id)!.species)!.name}
+                renderScale={byId.get(frames.current.get(id)!.species)!.renderScale ?? 1}
                 size={size}
                 visual={visual}
                 onGreet={() => {
@@ -508,12 +509,14 @@ export const Pets = (
               bottom: ground,
               width: radius * 2,
               height: radius * 2,
-              borderRadius: radius,
-              backgroundColor: theme.colors.statusSuccess,
               transform: [{ translateX: ballX }, { translateY: ballY }]
             }}
             pointerEvents='none'
-          />
+          >
+            {ballGeometry(radius * 2).map((pixel) => (
+              <View key={`${pixel.left}:${pixel.top}`} style={{ position: 'absolute', ...pixel }} />
+            ))}
+          </Animated.View>
         )}
         {activity !== 'idle' && (
           <View
